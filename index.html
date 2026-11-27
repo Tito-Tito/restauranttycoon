@@ -5,59 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>냠냠 타이쿤</title>
 <style>
+  /* 9:16 고정 프레임 (720x1280) — 화면에 맞춰 통째로 축소/확대 */
   :root{
     --bg:#2b2140; --panel:#fff8ee; --ink:#3a2a1a; --accent:#ff8a3d; --accent2:#ffb347;
     --good:#3cb371; --muted:#b9a99a; --gold:#ffd23f;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink)}
-  #app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column}
-  #top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#3b2d57;color:#fff}
-  .pill{background:rgba(0,0,0,.3);border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px;white-space:nowrap}
-  #money{font-size:18px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis}
-  #rate{font-size:12px;color:#d8cff0}
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink)}
+  #app{position:absolute;left:50%;top:50%;width:720px;height:1280px;transform-origin:0 0;background:var(--bg);
+    display:flex;flex-direction:column;overflow:hidden}
+  #top{flex:0 0 72px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#3b2d57;color:#fff}
+  .pill{background:rgba(0,0,0,.3);border-radius:999px;padding:8px 18px;font-weight:700;font-size:24px;white-space:nowrap}
+  #money{font-size:30px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis}
+  #rate{color:#d8cff0}
   #stars{color:#ffe680}
-  #stageBar{background:#4a3a6a;color:#fff;padding:6px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
-  #stageName{font-weight:800}
-  #goalWrap{flex:1;background:rgba(0,0,0,.3);border-radius:8px;height:14px;position:relative;overflow:hidden}
+  #stageBar{flex:0 0 52px;background:#4a3a6a;color:#fff;padding:0 16px;font-size:20px;display:flex;align-items:center;gap:12px}
+  #stageName{font-weight:800;white-space:nowrap}
+  #goalWrap{flex:1;background:rgba(0,0,0,.3);border-radius:10px;height:24px;position:relative;overflow:hidden}
   #goalFill{height:100%;background:linear-gradient(90deg,#7ee081,#3cb371);width:0}
-  #goalText{position:absolute;inset:0;text-align:center;font-size:10px;line-height:14px;font-weight:700}
-  #canvasWrap{position:relative;flex:0 0 auto;background:#1e1730}
-  canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-  #rushBtn{position:absolute;right:8px;bottom:8px;border:none;border-radius:12px;padding:8px 12px;font-weight:800;
-    background:linear-gradient(#ffcf5a,#ff9a2a);color:#5a2a00;box-shadow:0 3px 0 #b85f00;font-size:13px}
+  #goalText{position:absolute;inset:0;text-align:center;font-size:16px;line-height:24px;font-weight:700}
+  #canvasWrap{position:relative;flex:0 0 532px;background:#1e1730}
+  canvas{display:block;width:720px;height:532px;touch-action:manipulation}
+  #rushBtn{flex:0 0 130px;height:34px;border:none;border-radius:10px;font-weight:800;
+    background:linear-gradient(#ffcf5a,#ff9a2a);color:#5a2a00;box-shadow:0 3px 0 #b85f00;font-size:18px}
   #rushBtn:disabled{filter:grayscale(1);opacity:.7}
-  #panel{flex:1;background:var(--panel);border-radius:16px 16px 0 0;display:flex;flex-direction:column;min-height:0}
-  #tabs{display:flex;padding:6px 6px 0;gap:4px}
-  .tab{flex:1;border:none;background:#eadccb;border-radius:10px 10px 0 0;padding:9px 0;font-weight:800;color:#7a6550;font-size:14px}
+  #panel{flex:1;background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  #tabs{flex:0 0 60px;display:flex;padding:8px 8px 0;gap:6px}
+  .tab{flex:1;border:none;background:#eadccb;border-radius:14px 14px 0 0;font-weight:800;color:#7a6550;font-size:22px}
   .tab.on{background:#fff;color:var(--ink)}
-  #buyMode{display:flex;justify-content:flex-end;gap:4px;padding:6px 8px;background:#fff}
-  .bm{border:none;border-radius:8px;padding:4px 10px;font-weight:800;background:#eee;color:#666;font-size:12px}
+  #buyMode{flex:0 0 44px;display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0 14px;background:#fff}
+  .bm{border:none;border-radius:10px;padding:6px 18px;font-weight:800;background:#eee;color:#666;font-size:18px}
   .bm.on{background:var(--accent);color:#fff}
-  #list{flex:1;overflow-y:auto;background:#fff;padding:4px 8px 16px}
-  .row{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #f0e6da}
-  .ico{font-size:11px;font-weight:800;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#ddd;border:1px solid #888;color:#000;flex:0 0 auto}
+  #list{flex:1;overflow-y:auto;background:#fff;padding:0 14px}
+  .row{height:86px;display:flex;align-items:center;gap:14px;padding:0 4px;border-bottom:2px solid #f0e6da}
+  .ico{font-size:18px;font-weight:800;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#ddd;border:2px solid #888;color:#000;flex:0 0 auto}
   .info{flex:1;min-width:0}
-  .name{font-weight:800;font-size:14px}
-  .sub{font-size:11px;color:#8a7764;margin-top:2px}
-  .mbar{height:5px;background:#f0e6da;border-radius:3px;margin-top:4px;overflow:hidden}
+  .name{font-weight:800;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:16px;color:#8a7764;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar{height:8px;background:#f0e6da;border-radius:4px;margin-top:6px;overflow:hidden}
   .mbar>i{display:block;height:100%;background:var(--accent2)}
-  .buy{border:none;border-radius:10px;padding:7px 8px;min-width:88px;font-weight:800;font-size:12px;
-    background:var(--good);color:#fff;box-shadow:0 3px 0 #23824f;line-height:1.25}
-  .buy:active{transform:translateY(2px);box-shadow:0 1px 0 #23824f}
-  .buy:disabled{background:#cfc4b8;box-shadow:0 3px 0 #a99d90;color:#fff}
+  .buy{border:none;border-radius:14px;height:64px;min-width:150px;padding:0 10px;font-weight:800;font-size:19px;
+    background:var(--good);color:#fff;box-shadow:0 4px 0 #23824f;line-height:1.25;flex:0 0 auto}
+  .buy:active{transform:translateY(3px);box-shadow:0 1px 0 #23824f}
+  .buy:disabled{background:#cfc4b8;box-shadow:0 4px 0 #a99d90;color:#fff}
   .buy.max{background:#9a8f84;box-shadow:none}
   .locked .ico{filter:grayscale(1);opacity:.6}
-  #modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9}
-  #modal .box{background:var(--panel);border-radius:18px;padding:20px;width:min(86vw,340px);text-align:center}
-  #modal h2{margin:4px 0 8px}
-  #modal p{margin:6px 0 14px;line-height:1.5}
-  #modal .btns{display:flex;gap:8px;justify-content:center}
-  #modal button{border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;background:var(--accent);color:#fff}
+  #modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9}
+  #modal .box{background:var(--panel);border-radius:24px;padding:36px;width:560px;text-align:center}
+  #modal h2{margin:4px 0 12px;font-size:34px}
+  #modal p{margin:6px 0 24px;line-height:1.5;font-size:24px}
+  #modal .btns{display:flex;gap:14px;justify-content:center}
+  #modal button{border:none;border-radius:16px;padding:16px 26px;font-weight:800;font-size:24px;background:var(--accent);color:#fff}
   #modal button.sec{background:#cfc4b8}
-  
-  #nextBtn{display:none;margin:8px;border:none;border-radius:12px;padding:12px;font-weight:900;font-size:15px;color:#fff;
-    background:linear-gradient(#a56bff,#6a3ad6);box-shadow:0 4px 0 #4a2299}
 </style>
 </head>
 <body>
@@ -70,10 +69,10 @@
   <div id="stageBar">
     <span id="stageName">식당</span>
     <div id="goalWrap"><div id="goalFill"></div><div id="goalText"></div></div>
+    <button id="rushBtn">러시타임</button>
   </div>
   <div id="canvasWrap">
     <canvas id="cv"></canvas>
-    <button id="rushBtn">러시타임</button>
   </div>
   <div id="panel">
     <div id="tabs">
@@ -88,8 +87,8 @@
     </div>
     <div id="list"></div>
   </div>
+  <div id="modal"><div class="box" id="modalBox"></div></div>
 </div>
-<div id="modal"><div class="box" id="modalBox"></div></div>
 
 <script>
 'use strict';
@@ -110,7 +109,7 @@ const CUSTOMERS = ['#e57373','#64b5f6','#81c784','#ba68c8','#ffb74d','#4db6ac','
 const DISH_COLORS = ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'];
 const MILESTONES = [10,25,50,75,100,150,200,250,300];
 const MAX_LVL = 300;
-const W = 360, H = 520;
+const W = 360, H = 266; // 캔버스 720x532 (x2)
 
 // ================== 상태 ==================
 function freshRun(){
@@ -184,8 +183,8 @@ function incomeRate(){
 const now = () => performance.now()/1000;
 
 // ================== 월드 배치 ==================
-const stationPos = i => ({ x: 34 + i*58, y: 70 });
-const SEAT_LAYOUT = (()=>{ const a=[]; const cols=[60,140,220,300], rows=[220,305,390];
+const stationPos = i => ({ x: 34 + i*58, y: 58 });
+const SEAT_LAYOUT = (()=>{ const a=[]; const cols=[40,96,152,208,264,320], rows=[172,236];
   for(const r of rows) for(const c of cols) a.push({x:c, y:r}); return a; })();
 const DOOR = { x: W/2, y: H+20 };
 
@@ -193,7 +192,7 @@ let chefs = [], customers = [], popups = [], spawnT = 1, rushLeft = 0, rushCd = 
 let stationBusy = [0,0,0,0,0,0]; // 요리중 표시
 
 function makeChef(idx){
-  return { x: 60 + idx*48, y: 150, homeX: 60 + idx*48, homeY: 150, st:'idle', c:null, t:0, dur:1, flip:false };
+  return { x: 40 + idx*46, y: 106, homeX: 40 + idx*46, homeY: 106, st:'idle', c:null, t:0, dur:1, flip:false };
 }
 function syncChefs(){
   while(chefs.length < S.up.chefs) chefs.push(makeChef(chefs.length));
@@ -244,7 +243,7 @@ function update(dt){
     }
     if(ch.st==='toStation'){
       const p = stationPos(ch.c.dish);
-      if(moveTo(ch, p.x, p.y+48, walk, dt)){ ch.st='cook'; ch.dur = cookTime(ch.c.dish)/speedMult(); ch.t=0; }
+      if(moveTo(ch, p.x, p.y+46, walk, dt)){ ch.st='cook'; ch.dur = cookTime(ch.c.dish)/speedMult(); ch.t=0; }
     } else if(ch.st==='cook'){
       ch.t += dt;
       stationBusy[ch.c.dish] = Math.max(stationBusy[ch.c.dish], ch.t/ch.dur);
@@ -268,13 +267,12 @@ function update(dt){
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 let scale = 1;
 function resize(){
-  const w = document.getElementById('canvasWrap').clientWidth;
-  const maxH = window.innerHeight * 0.48;
-  let cw = w, ch = w * H / W;
-  if(ch > maxH){ ch = maxH; cw = ch * W / H; }
-  const dpr = window.devicePixelRatio || 1;
-  cv.style.width = cw+'px'; cv.style.height = ch+'px'; cv.style.margin='0 auto';
-  cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+  // 720x1280 프레임을 화면에 맞게 축소/확대 (레터박스)
+  const k = Math.min(window.innerWidth/720, window.innerHeight/1280);
+  const app = document.getElementById('app');
+  app.style.transform = `scale(${k}) translate(-50%,-50%)`;
+  const px = Math.max(1, Math.min(2, k*(window.devicePixelRatio||1)));
+  cv.width = Math.round(720*px); cv.height = Math.round(532*px);
   scale = cv.width / W;
 }
 window.addEventListener('resize', resize);
@@ -293,17 +291,17 @@ function draw(){
   ctx.setTransform(scale,0,0,scale,0,0);
   // 바닥
   const ts=30;
-  for(let y=170;y<H;y+=ts) for(let x=0;x<W;x+=ts){
+  for(let y=130;y<H;y+=ts) for(let x=0;x<W;x+=ts){
     ctx.fillStyle = ((x+y)/ts)%2 ? rest.floor[0] : rest.floor[1]; ctx.fillRect(x,y,ts,ts);
   }
   // 주방
-  ctx.fillStyle = rest.wall; ctx.fillRect(0,0,W,40);
-  ctx.fillStyle = '#e8e2d6'; ctx.fillRect(0,40,W,130);
-  ctx.fillStyle = 'rgba(0,0,0,.06)'; for(let x=0;x<W;x+=20) ctx.fillRect(x,40,10,130);
+  ctx.fillStyle = rest.wall; ctx.fillRect(0,0,W,26);
+  ctx.fillStyle = '#e8e2d6'; ctx.fillRect(0,26,W,98);
+  ctx.fillStyle = 'rgba(0,0,0,.06)'; for(let x=0;x<W;x+=20) ctx.fillRect(x,26,10,98);
   ctx.fillStyle='#fff'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(rest.name + (cycle()?`  ${cycle()+1}호점`:''), W/2, 20);
+  ctx.fillText(rest.name + (cycle()?`  ${cycle()+1}호점`:''), W/2, 13);
   // 카운터
-  ctx.fillStyle='#8b5a3c'; ctx.fillRect(0,170,W,10); ctx.fillStyle='#6d4329'; ctx.fillRect(0,180,W,4);
+  ctx.fillStyle='#8b5a3c'; ctx.fillRect(0,124,W,6);
 
   // 조리대
   rest.dishes.forEach((d,i)=>{
@@ -344,7 +342,7 @@ function draw(){
       }
     } else {
       const moving = o.st==='toStation'||o.st==='toTable'||(o.st==='idle'&&Math.hypot(o.x-o.homeX,o.y-o.homeY)>1);
-      box(o.x, o.y + (moving?Math.abs(Math.sin(T*12))*-3:0), 20, 24, '#fff', '요리', '#000', '#000');
+      box(o.x, o.y + (moving?Math.abs(Math.sin(T*12))*-3:0), 26, 24, '#fff', '요리', '#000', '#000');
       if(o.st==='toTable'){ box(o.x+13, o.y-12, 12, 12, DISH_COLORS[o.c.dish]); }
     }
   }
@@ -361,7 +359,7 @@ function draw(){
   if(rushLeft>0){
     ctx.fillStyle='rgba(255,200,40,.12)'; ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ff9a2a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('러시 x2  '+Math.ceil(rushLeft)+'초', 8, 56); ctx.textAlign='center';
+    ctx.fillText('러시 x2  '+Math.ceil(rushLeft)+'초', 8, H-14); ctx.textAlign='center';
   }
 }
 
