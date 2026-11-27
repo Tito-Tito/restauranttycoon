@@ -36,7 +36,7 @@
   .bm.on{background:var(--accent);color:#fff}
   #list{flex:1;overflow-y:auto;background:#fff;padding:4px 8px 16px}
   .row{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #f0e6da}
-  .ico{font-size:30px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#fff3e3;border-radius:12px;flex:0 0 auto}
+  .ico{font-size:11px;font-weight:800;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#ddd;border:1px solid #888;color:#000;flex:0 0 auto}
   .info{flex:1;min-width:0}
   .name{font-weight:800;font-size:14px}
   .sub{font-size:11px;color:#8a7764;margin-top:2px}
@@ -55,7 +55,7 @@
   #modal .btns{display:flex;gap:8px;justify-content:center}
   #modal button{border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;background:var(--accent);color:#fff}
   #modal button.sec{background:#cfc4b8}
-  .big{font-size:40px}
+  
   #nextBtn{display:none;margin:8px;border:none;border-radius:12px;padding:12px;font-weight:900;font-size:15px;color:#fff;
     background:linear-gradient(#a56bff,#6a3ad6);box-shadow:0 4px 0 #4a2299}
 </style>
@@ -63,9 +63,9 @@
 <body>
 <div id="app">
   <div id="top">
-    <div class="pill" id="money">💰 0</div>
+    <div class="pill" id="money">돈 0</div>
     <div class="pill" id="rate">0/초</div>
-    <div class="pill" id="stars">⭐ 0</div>
+    <div class="pill" id="stars">별 0</div>
   </div>
   <div id="stageBar">
     <span id="stageName">식당</span>
@@ -73,13 +73,13 @@
   </div>
   <div id="canvasWrap">
     <canvas id="cv"></canvas>
-    <button id="rushBtn">⚡ 러시타임</button>
+    <button id="rushBtn">러시타임</button>
   </div>
   <div id="panel">
     <div id="tabs">
-      <button class="tab on" data-t="menu">🍳 메뉴</button>
-      <button class="tab" data-t="upg">🛠 업그레이드</button>
-      <button class="tab" data-t="shop">🏪 식당</button>
+      <button class="tab on" data-t="menu">메뉴</button>
+      <button class="tab" data-t="upg">업그레이드</button>
+      <button class="tab" data-t="shop">식당</button>
     </div>
     <div id="buyMode">
       <button class="bm on" data-m="1">x1</button>
@@ -95,18 +95,19 @@
 'use strict';
 // ================== 데이터 ==================
 const RESTAURANTS = [
-  {name:'분식 포장마차', floor:['#f4d9b0','#ecc994'], wall:'#c0563b', dishes:[
-    ['주먹밥','🍙'],['어묵꼬치','🍢'],['라면','🍜'],['만두','🥟'],['계란말이','🍳'],['빙수','🍧']]},
-  {name:'햄버거 가게', floor:['#d7e8f5','#c3dbee'], wall:'#2f6db5', dishes:[
-    ['감자튀김','🍟'],['핫도그','🌭'],['햄버거','🍔'],['밀크셰이크','🥤'],['치킨','🍗'],['아이스크림','🍦']]},
-  {name:'초밥 바', floor:['#efe6d2','#e2d6bb'], wall:'#2e5b46', dishes:[
-    ['녹차','🍵'],['경단','🍡'],['초밥','🍣'],['튀김','🍤'],['도시락','🍱'],['카레','🍛']]},
-  {name:'이탈리안 비스트로', floor:['#f3dede','#e9cccc'], wall:'#8a2b3a', dishes:[
-    ['샐러드','🥗'],['빵','🥖'],['파스타','🍝'],['피자','🍕'],['스테이크','🥩'],['케이크','🍰']]},
-  {name:'디저트 카페', floor:['#f7e3f0','#eed0e4'], wall:'#9b4f96', dishes:[
-    ['쿠키','🍪'],['도넛','🍩'],['크루아상','🥐'],['와플','🧇'],['컵케이크','🧁'],['파이','🥧']]},
+  {name:'분식 포장마차', floor:['#f4d9b0'], wall:'#c0563b', dishes:[
+    ['주먹밥'],['어묵꼬치'],['라면'],['만두'],['계란말이'],['빙수']]},
+  {name:'햄버거 가게', floor:['#d7e8f5'], wall:'#2f6db5', dishes:[
+    ['감자튀김'],['핫도그'],['햄버거'],['밀크셰이크'],['치킨'],['아이스크림']]},
+  {name:'초밥 바', floor:['#efe6d2'], wall:'#2e5b46', dishes:[
+    ['녹차'],['경단'],['초밥'],['튀김'],['도시락'],['카레']]},
+  {name:'이탈리안 비스트로', floor:['#f3dede'], wall:'#8a2b3a', dishes:[
+    ['샐러드'],['빵'],['파스타'],['피자'],['스테이크'],['케이크']]},
+  {name:'디저트 카페', floor:['#f7e3f0'], wall:'#9b4f96', dishes:[
+    ['쿠키'],['도넛'],['크루아상'],['와플'],['컵케이크'],['파이']]},
 ];
-const CUSTOMERS = ['🧑','👩','👨','👵','👴','🧒','👱','👧','🧔','👩‍🦰','🧑‍🦱','👨‍🦳'];
+const CUSTOMERS = ['#e57373','#64b5f6','#81c784','#ba68c8','#ffb74d','#4db6ac','#f06292','#a1887f'];
+const DISH_COLORS = ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'];
 const MILESTONES = [10,25,50,75,100,150,200,250,300];
 const MAX_LVL = 300;
 const W = 360, H = 520;
@@ -148,15 +149,15 @@ function seats(){ return 4 + S.up.seats; }
 function spawnInterval(){ return Math.max(0.5, 3.2 * Math.pow(0.85, S.up.market)) / (rushLeft>0?2:1); }
 
 const UPGRADES = [
-  {k:'chefs', name:'요리사 고용', ico:'👨‍🍳', max:6,
+  {k:'chefs', name:'요리사 고용', ico:'고용', max:6,
     cost:l=>60*Math.pow(9,l-1), desc:l=>`요리사 ${l}명 → ${l+1}명`, cur:()=>S.up.chefs},
-  {k:'speed', name:'요리사 속도', ico:'👟', max:15,
+  {k:'speed', name:'요리사 속도', ico:'속도', max:15,
     cost:l=>120*Math.pow(3.2,l), desc:l=>`속도 +${l*20}% → +${(l+1)*20}%`, cur:()=>S.up.speed},
-  {k:'seats', name:'테이블 추가', ico:'🪑', max:8,
+  {k:'seats', name:'테이블 추가', ico:'좌석', max:8,
     cost:l=>90*Math.pow(4,l), desc:l=>`좌석 ${4+l} → ${5+l}`, cur:()=>S.up.seats},
-  {k:'market', name:'전단지 홍보', ico:'📣', max:12,
+  {k:'market', name:'전단지 홍보', ico:'홍보', max:12,
     cost:l=>150*Math.pow(3.5,l), desc:l=>`손님 방문 ${(1/Math.pow(0.85,l)).toFixed(1)}배 → ${(1/Math.pow(0.85,l+1)).toFixed(1)}배`, cur:()=>S.up.market},
-  {k:'price', name:'고급 레시피', ico:'📜', max:6,
+  {k:'price', name:'고급 레시피', ico:'가격', max:6,
     cost:l=>4000*Math.pow(30,l), desc:l=>`모든 수익 x${Math.pow(2,l)} → x${Math.pow(2,l+1)}`, cur:()=>S.up.price},
 ];
 const upgLevel = u => u.k==='chefs' ? S.up.chefs : S.up[u.k];
@@ -278,10 +279,12 @@ function resize(){
 }
 window.addEventListener('resize', resize);
 
-function emoji(e, x, y, size, flip){
-  ctx.save(); ctx.translate(x,y); if(flip) ctx.scale(-1,1);
-  ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(e,0,0); ctx.restore();
+// 프로토타입: 이미지 없이 네모 박스 + 텍스트
+function box(x, y, w, h, fill, label, txtColor, stroke){
+  ctx.fillStyle = fill; ctx.fillRect(x-w/2, y-h/2, w, h);
+  ctx.strokeStyle = stroke || 'rgba(0,0,0,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x-w/2+.5, y-h/2+.5, w-1, h-1);
+  if(label){ ctx.fillStyle = txtColor || '#000'; ctx.font = `bold ${Math.min(11, h*0.6)}px sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label, x, y+1); }
 }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); }
 
@@ -305,28 +308,23 @@ function draw(){
   // 조리대
   rest.dishes.forEach((d,i)=>{
     const p = stationPos(i), lvl = S.dishes[i];
-    ctx.fillStyle = lvl ? '#9aa4ad' : '#6b6b6b'; rr(p.x-25,p.y-24,50,50,8); ctx.fill();
-    ctx.fillStyle = lvl ? '#c9d1d8' : '#8a8a8a'; rr(p.x-22,p.y-21,44,30,6); ctx.fill();
+    box(p.x, p.y, 50, 50, lvl ? '#bbb' : '#777');
     if(lvl){
       const busy = stationBusy[i];
-      emoji(d[1], p.x, p.y-6 + (busy? Math.sin(T*20)*1.5:0), 24);
-      ctx.fillStyle='#333'; ctx.font='bold 10px sans-serif'; ctx.fillText('Lv.'+lvl, p.x, p.y+18);
+      box(p.x, p.y-8, 40, 22, DISH_COLORS[i], d[0].slice(0,3), '#fff');
+      ctx.fillStyle='#000'; ctx.font='bold 10px sans-serif'; ctx.fillText('Lv.'+lvl, p.x, p.y+16);
       if(busy){
         ctx.fillStyle='#333'; ctx.fillRect(p.x-22,p.y-34,44,6);
         ctx.fillStyle='#7ee081'; ctx.fillRect(p.x-21,p.y-33,42*Math.min(1,busy),4);
-        emoji('💨', p.x+18, p.y-26 - (T*20%8), 10);
       }
-    } else { emoji('🔒', p.x, p.y-4, 20); }
+    } else { ctx.fillStyle='#ddd'; ctx.font='bold 10px sans-serif'; ctx.fillText('잠김', p.x, p.y); }
   });
 
   // 테이블
   for(let s=0;s<SEAT_LAYOUT.length;s++){
     const sp = SEAT_LAYOUT[s];
     if(s >= seats()){ ctx.globalAlpha=.25; }
-    ctx.fillStyle='rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(sp.x,sp.y+16,26,8,0,0,7); ctx.fill();
-    ctx.fillStyle='#a8683f'; ctx.beginPath(); ctx.ellipse(sp.x,sp.y+4,24,16,0,0,7); ctx.fill();
-    ctx.fillStyle='#c98a5c'; ctx.beginPath(); ctx.ellipse(sp.x,sp.y,24,14,0,0,7); ctx.fill();
-    ctx.fillStyle='#d85c4a'; ctx.fillRect(sp.x-26,sp.y-8,6,22);
+    box(sp.x, sp.y, 40, 28, '#c98a5c');
     ctx.globalAlpha=1;
   }
   // 손님
@@ -335,21 +333,19 @@ function draw(){
     const o = e.o;
     if(e.k==='c'){
       const moving = o.st==='in'||o.st==='out';
-      emoji(o.face, o.x, o.y + (moving?Math.sin(o.bob)*2:0), 24);
+      box(o.x, o.y + (moving?Math.sin(o.bob)*2:0), 18, 22, o.face, '손');
       if(o.st==='wait'){
-        ctx.fillStyle='#fff'; rr(o.x-2,o.y-46,30,26,10); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(o.x+4,o.y-22); ctx.lineTo(o.x,o.y-14); ctx.lineTo(o.x+12,o.y-22); ctx.fill();
-        emoji(rest.dishes[o.dish][1], o.x+13, o.y-33, 16);
+        box(o.x+12, o.y-28, 30, 16, '#fff', rest.dishes[o.dish][0].slice(0,2));
+        box(o.x+22, o.y-28, 6, 16, DISH_COLORS[o.dish]);
       }
       if(o.st==='eat'){
         const sp = SEAT_LAYOUT[o.seat];
-        emoji(rest.dishes[o.dish][1], sp.x+2, sp.y-2, 18);
-        emoji('😋', o.x+10, o.y-22, 12);
+        box(sp.x+2, sp.y, 14, 14, DISH_COLORS[o.dish]);
       }
     } else {
       const moving = o.st==='toStation'||o.st==='toTable'||(o.st==='idle'&&Math.hypot(o.x-o.homeX,o.y-o.homeY)>1);
-      emoji('👨‍🍳', o.x, o.y + (moving?Math.abs(Math.sin(T*12))*-3:0), 26, o.flip);
-      if(o.st==='toTable'){ emoji(rest.dishes[o.c.dish][1], o.x+14, o.y-14, 16); }
+      box(o.x, o.y + (moving?Math.abs(Math.sin(T*12))*-3:0), 20, 24, '#fff', '요리', '#000', '#000');
+      if(o.st==='toTable'){ box(o.x+13, o.y-12, 12, 12, DISH_COLORS[o.c.dish]); }
     }
   }
   // 문
@@ -365,7 +361,7 @@ function draw(){
   if(rushLeft>0){
     ctx.fillStyle='rgba(255,200,40,.12)'; ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ff9a2a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('⚡ 러시 x2  '+Math.ceil(rushLeft)+'초', 8, 56); ctx.textAlign='center';
+    ctx.fillText('러시 x2  '+Math.ceil(rushLeft)+'초', 8, 56); ctx.textAlign='center';
   }
 }
 
@@ -394,7 +390,7 @@ function buildList(){
   if(tab==='menu'){
     R().dishes.forEach((d,i)=>{
       const row = document.createElement('div'); row.className='row';
-      row.innerHTML = `<div class="ico">${d[1]}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="mbar"><i></i></div></div><button class="buy"></button>`;
+      row.innerHTML = `<div class="ico" style="background:${DISH_COLORS[i]};color:#fff">${d[0].slice(0,2)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="mbar"><i></i></div></div><button class="buy"></button>`;
       const btn = row.querySelector('.buy');
       btn.onclick = ()=>{
         if(S.dishes[i]===0){ const c=unlockCost(i); if(S.money>=c && (i===0||S.dishes[i-1]>0)){ S.money-=c; S.dishes[i]=1; refresh(true);} return; }
@@ -418,20 +414,20 @@ function buildList(){
     const done = goalDone();
     const div = document.createElement('div');
     div.innerHTML = `
-      <div class="row"><div class="ico">🏪</div><div class="info"><div class="name">${R().name}${cycle()?` ${cycle()+1}호점`:''}</div>
+      <div class="row"><div class="ico">식당</div><div class="info"><div class="name">${R().name}${cycle()?` ${cycle()+1}호점`:''}</div>
         <div class="sub">목표: 모든 메뉴 Lv.${goalLevel()} 달성</div></div></div>
-      <div class="row"><div class="ico">⭐</div><div class="info"><div class="name">명성 별 ${S.stars}개</div>
+      <div class="row"><div class="ico">별</div><div class="info"><div class="name">명성 별 ${S.stars}개</div>
         <div class="sub">별 1개당 모든 수익 +50% (현재 x${starMult().toFixed(1)})</div></div></div>
-      <div class="row"><div class="ico">💵</div><div class="info"><div class="name">누적 수익</div>
+      <div class="row"><div class="ico">누적</div><div class="info"><div class="name">누적 수익</div>
         <div class="sub">${fmt(S.totalEarned)}</div></div></div>
-      <div class="row"><div class="ico">➡️</div><div class="info"><div class="name">다음 식당: ${RESTAURANTS[(S.rIdx+1)%RESTAURANTS.length].name}</div>
-        <div class="sub">이동하면 돈·메뉴·업그레이드가 초기화되고 ⭐ ${starsReward()}개를 받아요</div></div>
+      <div class="row"><div class="ico">다음</div><div class="info"><div class="name">다음 식당: ${RESTAURANTS[(S.rIdx+1)%RESTAURANTS.length].name}</div>
+        <div class="sub">이동하면 돈·메뉴·업그레이드가 초기화되고 별 ${starsReward()}개를 받아요</div></div>
         <button class="buy" id="goNext" ${done?'':'disabled'}>${done?'이동하기!':'목표 미달성'}</button></div>
-      <div class="row"><div class="ico">🗑️</div><div class="info"><div class="name">처음부터 다시</div><div class="sub">모든 진행 상황 삭제</div></div>
+      <div class="row"><div class="ico">리셋</div><div class="info"><div class="name">처음부터 다시</div><div class="sub">모든 진행 상황 삭제</div></div>
         <button class="buy" id="resetBtn" style="background:#d9534f;box-shadow:0 3px 0 #a33">초기화</button></div>`;
     listEl.appendChild(div);
     $('goNext').onclick = nextRestaurant;
-    $('resetBtn').onclick = ()=> modal(`<div class="big">⚠️</div><h2>정말 초기화할까요?</h2><p>별과 모든 진행 상황이 사라져요.</p>`,
+    $('resetBtn').onclick = ()=> modal(`<h2>정말 초기화할까요?</h2><p>별과 모든 진행 상황이 사라져요.</p>`,
       [['취소',null,true],['초기화',()=>{ localStorage.removeItem('nyam_tycoon_v1'); location.reload(); }]]);
   }
   refresh();
@@ -450,7 +446,7 @@ function refresh(rebuild){
         const prevOk = i===0 || S.dishes[i-1]>0;
         sub.textContent = prevOk ? `개점하면 1개당 ${fmt(dishProfit(i,1))}` : '이전 메뉴를 먼저 열어주세요';
         bar.style.width='0';
-        btn.innerHTML = `🔓 열기<br>💰${fmt(unlockCost(i))}`;
+        btn.innerHTML = `열기<br>돈 ${fmt(unlockCost(i))}`;
         btn.disabled = !prevOk || S.money < unlockCost(i); btn.classList.remove('max');
       } else {
         r.row.classList.remove('locked');
@@ -461,14 +457,14 @@ function refresh(rebuild){
         if(l>=MAX_LVL){ btn.textContent='MAX'; btn.disabled=true; btn.classList.add('max'); }
         else {
           const b = buyCount(i); btn.classList.remove('max');
-          btn.innerHTML = `⬆ +${b.n}<br>💰${fmt(b.cost)}`;
+          btn.innerHTML = `+${b.n}<br>돈 ${fmt(b.cost)}`;
           btn.disabled = S.money < b.cost;
         }
       }
     } else if(r.kind==='upg'){
       const u=r.u, lv=upgLevel(u), sub=r.row.querySelector('.sub');
       if(lv>=u.max){ sub.textContent='최대 레벨'; btn.textContent='MAX'; btn.disabled=true; btn.classList.add('max'); }
-      else { sub.textContent = u.desc(lv); const c=upgPrice(u); btn.innerHTML=`구매<br>💰${fmt(c)}`; btn.disabled = S.money<c; }
+      else { sub.textContent = u.desc(lv); const c=upgPrice(u); btn.innerHTML=`구매<br>돈 ${fmt(c)}`; btn.disabled = S.money<c; }
     }
   }
 }
@@ -478,7 +474,7 @@ function starsReward(){ return 1 + Math.floor(S.rIdx/2); }
 
 function nextRestaurant(){
   if(!goalDone()) return;
-  modal(`<div class="big">🎉</div><h2>${R().name} 졸업!</h2><p>새 식당으로 이동해요.<br>⭐ ${starsReward()}개 획득!</p>`,
+  modal(`<h2>${R().name} 졸업!</h2><p>새 식당으로 이동해요.<br>별 ${starsReward()}개 획득!</p>`,
     [['취소',null,true],['이동!',()=>{
       S.stars += starsReward(); S.rIdx++;
       Object.assign(S, freshRun());
@@ -508,17 +504,17 @@ document.querySelectorAll('.bm').forEach(b=>b.onclick=()=>{
 $('rushBtn').onclick = ()=>{ if(rushCd<=0){ rushLeft=30; rushCd=150; } };
 
 function hud(){
-  $('money').textContent = '💰 ' + fmt(S.money);
+  $('money').textContent = '돈 ' + fmt(S.money);
   $('rate').textContent = fmt(incomeRate()) + '/초';
-  $('stars').textContent = '⭐ ' + S.stars;
+  $('stars').textContent = '별 ' + S.stars;
   $('stageName').textContent = R().name;
   const g = goalLevel(), prog = S.dishes.reduce((a,l)=>a+Math.min(l,g),0) / (g*S.dishes.length);
   $('goalFill').style.width = (prog*100)+'%';
-  $('goalText').textContent = goalDone() ? '목표 달성! 🏪 탭에서 이동' : `목표: 모든 메뉴 Lv.${g} (${Math.floor(prog*100)}%)`;
+  $('goalText').textContent = goalDone() ? '목표 달성! 식당 탭에서 이동' : `목표: 모든 메뉴 Lv.${g} (${Math.floor(prog*100)}%)`;
   const rb = $('rushBtn');
-  if(rushLeft>0){ rb.disabled=true; rb.textContent=`⚡ ${Math.ceil(rushLeft)}초`; }
-  else if(rushCd>0){ rb.disabled=true; rb.textContent=`⏳ ${Math.ceil(rushCd)}초`; }
-  else { rb.disabled=false; rb.textContent='⚡ 러시타임'; }
+  if(rushLeft>0){ rb.disabled=true; rb.textContent=`${Math.ceil(rushLeft)}초`; }
+  else if(rushCd>0){ rb.disabled=true; rb.textContent=`대기 ${Math.ceil(rushCd)}초`; }
+  else { rb.disabled=false; rb.textContent='러시타임'; }
 }
 
 // ================== 오프라인 수익 ==================
@@ -529,7 +525,7 @@ function offline(){
   const gain = S.rate * capped * 0.5;
   if(gain <= 0) return;
   const h = Math.floor(capped/3600), m = Math.floor(capped%3600/60);
-  modal(`<div class="big">🌙</div><h2>어서 오세요, 사장님!</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>직원들이 <b>💰 ${fmt(gain)}</b>을 벌었어요!</p>`,
+  modal(`<h2>어서 오세요, 사장님!</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>직원들이 <b>돈 ${fmt(gain)}</b>을 벌었어요!</p>`,
     [['2배 받기 (러시 쿨다운)', ()=>{ earn(gain*2); rushCd=150; refresh(); }, true],['받기',()=>{ earn(gain); refresh(); }]]);
 }
 
