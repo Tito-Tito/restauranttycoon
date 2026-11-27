@@ -5,124 +5,166 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>냠냠 타이쿤</title>
 <style>
-  /* 9:16 고정 프레임 (720x1280) — 화면에 맞춰 통째로 축소/확대 */
+  /* 9:16 고정 프레임 (720x1280) — 화면에 맞춰 통째로 축소/확대
+     프로토타입 규칙: 이미지·이모지 없이 네모 박스 + 텍스트만 사용 */
   :root{
-    --bg:#2b2140; --panel:#fff8ee; --ink:#3a2a1a; --accent:#ff8a3d; --accent2:#ffb347;
-    --good:#3cb371; --muted:#b9a99a; --gold:#ffd23f;
+    --blue:#3ba3f2; --blueD:#1f6fb3; --red:#f0544a; --redD:#b5322a;
+    --cream:#fff6dc; --ink:#222; --gold:#ffc93c; --goldD:#c98f00;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink)}
-  #app{position:absolute;left:50%;top:50%;width:720px;height:1280px;transform-origin:0 0;background:var(--bg);
-    display:flex;flex-direction:column;overflow:hidden}
-  #top{flex:0 0 72px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#3b2d57;color:#fff}
-  .pill{background:rgba(0,0,0,.3);border-radius:999px;padding:8px 18px;font-weight:700;font-size:24px;white-space:nowrap}
-  #money{font-size:30px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis}
-  #rate{color:#d8cff0}
-  #stars{color:#ffe680}
-  #stageBar{flex:0 0 52px;background:#4a3a6a;color:#fff;padding:0 16px;font-size:20px;display:flex;align-items:center;gap:12px}
-  #stageName{font-weight:800;white-space:nowrap}
-  #goalWrap{flex:1;background:rgba(0,0,0,.3);border-radius:10px;height:24px;position:relative;overflow:hidden}
-  #goalFill{height:100%;background:linear-gradient(90deg,#7ee081,#3cb371);width:0}
-  #goalText{position:absolute;inset:0;text-align:center;font-size:16px;line-height:24px;font-weight:700}
-  #canvasWrap{position:relative;flex:0 0 532px;background:#1e1730}
-  canvas{display:block;width:720px;height:532px;touch-action:manipulation}
-  #rushBtn{flex:0 0 130px;height:34px;border:none;border-radius:10px;font-weight:800;
-    background:linear-gradient(#ffcf5a,#ff9a2a);color:#5a2a00;box-shadow:0 3px 0 #b85f00;font-size:18px}
-  #rushBtn:disabled{filter:grayscale(1);opacity:.7}
-  #panel{flex:1;background:var(--panel);display:flex;flex-direction:column;min-height:0}
-  #tabs{flex:0 0 60px;display:flex;padding:8px 8px 0;gap:6px}
-  .tab{flex:1;border:none;background:#eadccb;border-radius:14px 14px 0 0;font-weight:800;color:#7a6550;font-size:22px}
-  .tab.on{background:#fff;color:var(--ink)}
-  #buyMode{flex:0 0 44px;display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0 14px;background:#fff}
-  .bm{border:none;border-radius:10px;padding:6px 18px;font-weight:800;background:#eee;color:#666;font-size:18px}
-  .bm.on{background:var(--accent);color:#fff}
-  #list{flex:1;overflow-y:auto;background:#fff;padding:0 14px}
-  .row{height:86px;display:flex;align-items:center;gap:14px;padding:0 4px;border-bottom:2px solid #f0e6da}
-  .ico{font-size:18px;font-weight:800;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#ddd;border:2px solid #888;color:#000;flex:0 0 auto}
-  .info{flex:1;min-width:0}
-  .name{font-weight:800;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sub{font-size:16px;color:#8a7764;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mbar{height:8px;background:#f0e6da;border-radius:4px;margin-top:6px;overflow:hidden}
-  .mbar>i{display:block;height:100%;background:var(--accent2)}
-  .buy{border:none;border-radius:14px;height:64px;min-width:150px;padding:0 10px;font-weight:800;font-size:19px;
-    background:var(--good);color:#fff;box-shadow:0 4px 0 #23824f;line-height:1.25;flex:0 0 auto}
-  .buy:active{transform:translateY(3px);box-shadow:0 1px 0 #23824f}
-  .buy:disabled{background:#cfc4b8;box-shadow:0 4px 0 #a99d90;color:#fff}
-  .buy.max{background:#9a8f84;box-shadow:none}
-  .locked .ico{filter:grayscale(1);opacity:.6}
-  #modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9}
-  #modal .box{background:var(--panel);border-radius:24px;padding:36px;width:560px;text-align:center}
-  #modal h2{margin:4px 0 12px;font-size:34px}
-  #modal p{margin:6px 0 24px;line-height:1.5;font-size:24px}
-  #modal .btns{display:flex;gap:14px;justify-content:center}
-  #modal button{border:none;border-radius:16px;padding:16px 26px;font-weight:800;font-size:24px;background:var(--accent);color:#fff}
-  #modal button.sec{background:#cfc4b8}
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;
+    font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink)}
+  #app{position:absolute;left:50%;top:50%;width:720px;height:1280px;transform-origin:0 0;background:#cfcfcf;overflow:hidden}
+
+  /* 상단 바 */
+  #top{position:absolute;left:0;top:0;width:720px;height:110px;background:#1c1c20;display:flex;align-items:center;gap:20px;padding:0 24px}
+  .res{position:relative;height:60px;flex:1;background:var(--cream);border-radius:14px;display:flex;align-items:center;padding-left:74px;
+    font-weight:900;font-size:36px;letter-spacing:-.5px}
+  .res .ic{position:absolute;left:-8px;top:-6px;width:72px;height:72px;border-radius:14px;border:4px solid #1c1c20;display:flex;
+    align-items:center;justify-content:center;font-size:22px;font-weight:900}
+  #coinIc{background:var(--gold);color:#7a5200}
+  #starIc{background:#9b6bf2;color:#fff}
+  #mult{position:absolute;left:80px;bottom:-22px;font-size:18px;color:var(--gold);font-weight:900}
+  #gear{width:60px;height:60px;border-radius:14px;background:#3a3a42;color:#fff;font-weight:900;font-size:18px;border:none}
+
+  /* 게임 화면 */
+  #cv{position:absolute;left:0;top:174px;width:720px;height:956px;display:block;touch-action:manipulation}
+
+  /* 위젯 띠 (상단 바 아래) */
+  #strip{position:absolute;left:0;top:110px;width:720px;height:64px;background:#2a2a30;display:flex;gap:14px;padding:8px 20px 10px}
+  .wg{background:#fff;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 12px;box-shadow:0 4px 0 rgba(0,0,0,.25);font-weight:900;font-size:22px}
+  .wg .bx{height:32px;padding:0 8px;border-radius:7px;display:flex;align-items:center;font-size:16px;color:#fff}
+  #wRate{flex:0 0 250px}
+  #wGoal{flex:1}
+  #wGoal .bar{flex:1;height:14px;background:#e5e5e5;border-radius:7px;overflow:hidden}
+  #wGoal .bar i{display:block;height:100%;background:#2a9d4b}
+  #goalPct{color:#2a9d4b;min-width:64px;text-align:right}
+
+  /* 하단 버튼 바 */
+  #bottom{position:absolute;left:0;bottom:0;width:720px;height:150px;background:#1c1c20;display:flex;gap:14px;padding:14px 20px 26px;align-items:stretch}
+  .bb{position:relative;flex:1;border:none;border-radius:16px;background:var(--blue);box-shadow:0 7px 0 var(--blueD);color:#fff;
+    font-weight:900;font-size:22px;line-height:1.15;padding:0}
+  .bb:active{transform:translateY(5px);box-shadow:0 2px 0 var(--blueD)}
+  .bb.wide{flex:2.1;font-size:28px}
+  .bb small{display:block;font-size:18px;opacity:.9;margin-top:4px}
+  .bb:disabled{background:#8fa3b3;box-shadow:0 7px 0 #5d6f7d}
+  .badge{position:absolute;right:-12px;top:-16px;width:44px;height:44px;border-radius:50%;background:var(--red);border:4px solid #fff;
+    color:#fff;font-size:15px;font-weight:900;display:none;align-items:center;justify-content:center}
+  .badge.on{display:flex}
+
+  /* 조리대 카드 */
+  #card{position:absolute;width:360px;background:#fff;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.18);padding:22px 24px 24px;display:none;z-index:5}
+  #card .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:none;border-radius:10px;background:#eee;font-weight:900;font-size:20px}
+  #card h3{margin:0;text-align:center;font-size:32px;font-weight:900}
+  #card .nm{text-align:center;color:#888;font-size:22px;margin-top:2px}
+  #stars{display:flex;gap:6px;margin:16px 0 8px}
+  #stars i{width:34px;height:34px;border-radius:6px;background:#e3e3e3}
+  #stars i.on{background:var(--blue)}
+  #card .prog{height:16px;background:#e9e9e9;border-radius:8px;overflow:hidden}
+  #card .prog i{display:block;height:100%;background:var(--gold)}
+  #card .stat{display:flex;justify-content:space-between;font-size:26px;font-weight:900;margin:14px 0 4px}
+  #card .hint{font-size:17px;color:#888;text-align:center;min-height:22px}
+  #modes{display:flex;gap:6px;justify-content:center;margin:12px 0}
+  .bm{border:none;border-radius:10px;padding:8px 18px;font-weight:900;background:#eee;color:#666;font-size:18px}
+  .bm.on{background:#ff8a3d;color:#fff}
+  .bigbuy{width:100%;height:84px;border:none;border-radius:16px;background:var(--blue);box-shadow:0 6px 0 var(--blueD);color:#fff;
+    font-weight:900;font-size:32px;line-height:1.1}
+  .bigbuy small{display:block;font-size:18px;opacity:.9}
+  .bigbuy:active{transform:translateY(4px);box-shadow:0 2px 0 var(--blueD)}
+  .bigbuy:disabled{background:#b9c3cb;box-shadow:0 6px 0 #8d979f}
+
+  /* 팝업 */
+  #modal{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
+  .panel{position:relative;width:640px;max-height:900px;background:#fff;border-radius:26px;padding:30px 24px 24px;display:flex;flex-direction:column}
+  .panel h2{margin:0 0 22px;text-align:center;font-size:40px;font-weight:900}
+  .panel .close{position:absolute;right:22px;top:20px;width:72px;height:68px;border:none;border-radius:14px;background:var(--red);
+    box-shadow:0 5px 0 var(--redD);color:#fff;font-weight:900;font-size:32px}
+  .plist{overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  .prow{display:flex;align-items:center;gap:16px;background:#ececec;border-radius:16px;padding:14px 16px;min-height:104px}
+  .prow .ic{width:72px;height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;flex:0 0 auto}
+  .prow .tx{flex:1;min-width:0}
+  .prow .t1{font-size:26px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prow .t2{font-size:19px;color:#666;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbuy{width:190px;height:72px;flex:0 0 auto;border:none;border-radius:14px;background:var(--blue);box-shadow:0 5px 0 var(--blueD);
+    color:#fff;font-weight:900;font-size:26px}
+  .pbuy:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blueD)}
+  .pbuy:disabled{background:#b9c3cb;box-shadow:0 5px 0 #8d979f}
+  .pbuy.max{background:#9a9a9a;box-shadow:none}
+  .pbuy.red{background:var(--red);box-shadow:0 5px 0 var(--redD)}
+  .msg{text-align:center;font-size:26px;line-height:1.5;margin:0 0 26px}
+  .btns{display:flex;gap:16px;justify-content:center}
+  .btns button{flex:1;height:80px;border:none;border-radius:16px;font-weight:900;font-size:28px;color:#fff;background:var(--blue);box-shadow:0 6px 0 var(--blueD)}
+  .btns button.sec{background:#b9c3cb;box-shadow:0 6px 0 #8d979f}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="top">
-    <div class="pill" id="money">돈 0</div>
-    <div class="pill" id="rate">0/초</div>
-    <div class="pill" id="stars">별 0</div>
+    <div class="res"><div class="ic" id="coinIc">돈</div><span id="money">0</span><span id="mult">x1</span></div>
+    <div class="res" style="flex:.75"><div class="ic" id="starIc">별</div><span id="starsTxt">0</span></div>
+    <button id="gear">설정</button>
   </div>
-  <div id="stageBar">
-    <span id="stageName">식당</span>
-    <div id="goalWrap"><div id="goalFill"></div><div id="goalText"></div></div>
-    <button id="rushBtn">러시타임</button>
+
+  <canvas id="cv"></canvas>
+
+  <div id="strip">
+    <div class="wg" id="wRate"><span class="bx" style="background:#555">수익</span><span id="rateTxt">0</span><span style="color:#888;font-size:18px">/초</span></div>
+    <div class="wg" id="wGoal"><span class="bx" style="background:#2a9d4b">목표</span><span id="goalLv">Lv.25</span>
+      <div class="bar"><i id="goalFill"></i></div><span id="goalPct">0%</span></div>
   </div>
-  <div id="canvasWrap">
-    <canvas id="cv"></canvas>
+
+  <div id="card">
+    <button class="x" id="cardX">X</button>
+    <h3 id="cLv">레벨 1</h3>
+    <div class="nm" id="cName">주먹밥</div>
+    <div id="stars"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="prog"><i id="cProg"></i></div>
+    <div class="stat"><span id="cProfit">돈 3</span><span id="cTime">1.6초</span></div>
+    <div class="hint" id="cHint"></div>
+    <div id="modes"><button class="bm on" data-m="1">x1</button><button class="bm" data-m="10">x10</button><button class="bm" data-m="max">MAX</button></div>
+    <button class="bigbuy" id="cBuy">돈 4</button>
   </div>
-  <div id="panel">
-    <div id="tabs">
-      <button class="tab on" data-t="menu">메뉴</button>
-      <button class="tab" data-t="upg">업그레이드</button>
-      <button class="tab" data-t="shop">식당</button>
-    </div>
-    <div id="buyMode">
-      <button class="bm on" data-m="1">x1</button>
-      <button class="bm" data-m="10">x10</button>
-      <button class="bm" data-m="max">MAX</button>
-    </div>
-    <div id="list"></div>
+
+  <div id="bottom">
+    <button class="bb" id="bUpg">업그<br>레이드<span class="badge" id="bdUpg">UP</span></button>
+    <button class="bb" id="bMenu">메뉴<span class="badge" id="bdMenu">UP</span></button>
+    <button class="bb wide" id="bRush">부스터 x2<small>30초</small></button>
+    <button class="bb" id="bShop">식당</button>
+    <button class="bb" id="bNext">다음<br>식당<span class="badge" id="bdNext">!</span></button>
   </div>
-  <div id="modal"><div class="box" id="modalBox"></div></div>
+
+  <div id="modal"></div>
 </div>
 
 <script>
 'use strict';
 // ================== 데이터 ==================
 const RESTAURANTS = [
-  {name:'분식 포장마차', floor:['#f4d9b0'], wall:'#c0563b', dishes:[
-    ['주먹밥'],['어묵꼬치'],['라면'],['만두'],['계란말이'],['빙수']]},
-  {name:'햄버거 가게', floor:['#d7e8f5'], wall:'#2f6db5', dishes:[
-    ['감자튀김'],['핫도그'],['햄버거'],['밀크셰이크'],['치킨'],['아이스크림']]},
-  {name:'초밥 바', floor:['#efe6d2'], wall:'#2e5b46', dishes:[
-    ['녹차'],['경단'],['초밥'],['튀김'],['도시락'],['카레']]},
-  {name:'이탈리안 비스트로', floor:['#f3dede'], wall:'#8a2b3a', dishes:[
-    ['샐러드'],['빵'],['파스타'],['피자'],['스테이크'],['케이크']]},
-  {name:'디저트 카페', floor:['#f7e3f0'], wall:'#9b4f96', dishes:[
-    ['쿠키'],['도넛'],['크루아상'],['와플'],['컵케이크'],['파이']]},
+  {name:'분식 포장마차', kitchen:'#d9b48a', brick:'#c79f76', tile:'#e9ecef', tileLine:'#d6dadf', counter:'#f3d38d', counterD:'#b98a4a',
+    dishes:['주먹밥','어묵꼬치','라면','만두','계란말이','빙수']},
+  {name:'햄버거 가게', kitchen:'#c9d6e3', brick:'#b3c3d3', tile:'#f1ece4', tileLine:'#ddd5c9', counter:'#ffd0a1', counterD:'#c98a4f',
+    dishes:['감자튀김','핫도그','햄버거','밀크셰이크','치킨','아이스크림']},
+  {name:'초밥 바', kitchen:'#cfc4a6', brick:'#b9ad8c', tile:'#e8e4d8', tileLine:'#d3cdbb', counter:'#e8d2a6', counterD:'#9c7d4c',
+    dishes:['녹차','경단','초밥','튀김','도시락','카레']},
+  {name:'이탈리안 비스트로', kitchen:'#d9b0a4', brick:'#c39486', tile:'#f0e9e4', tileLine:'#dcd0c7', counter:'#f2c9a0', counterD:'#a8693c',
+    dishes:['샐러드','빵','파스타','피자','스테이크','케이크']},
+  {name:'디저트 카페', kitchen:'#e6c3d9', brick:'#d3a8c3', tile:'#f6eef3', tileLine:'#e3d3dd', counter:'#fbe0b8', counterD:'#c4925a',
+    dishes:['쿠키','도넛','크루아상','와플','컵케이크','파이']},
 ];
 const CUSTOMERS = ['#e57373','#64b5f6','#81c784','#ba68c8','#ffb74d','#4db6ac','#f06292','#a1887f'];
-const DISH_COLORS = ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'];
+const DISH_COLORS = ['#e53935','#fb8c00','#f2c200','#43a047','#1e88e5','#8e24aa'];
 const MILESTONES = [10,25,50,75,100,150,200,250,300];
 const MAX_LVL = 300;
-const W = 360, H = 266; // 캔버스 720x532 (x2)
+const W = 360, H = 478; // 캔버스 720x956 (x2)
 
 // ================== 상태 ==================
 function freshRun(){
-  return { money: 0, dishes: [1,0,0,0,0,0],
-    up: { chefs:1, speed:0, seats:0, market:0, price:0 } };
+  return { money: 0, dishes: [1,0,0,0,0,0], up: { chefs:1, speed:0, seats:0, market:0, price:0 } };
 }
 let S = Object.assign({ stars:0, rIdx:0, lastSave:Date.now(), rate:0, totalEarned:0 }, freshRun());
-
 function load(){
-  try{
-    const d = JSON.parse(localStorage.getItem('nyam_tycoon_v1'));
-    if(d){ S = Object.assign(S, d); S.up = Object.assign(freshRun().up, d.up); }
-  }catch(e){}
+  try{ const d = JSON.parse(localStorage.getItem('nyam_tycoon_v1'));
+    if(d){ S = Object.assign(S, d); S.up = Object.assign(freshRun().up, d.up); } }catch(e){}
 }
 function save(){
   S.lastSave = Date.now(); S.rate = incomeRate();
@@ -134,11 +176,12 @@ const R = () => RESTAURANTS[S.rIdx % RESTAURANTS.length];
 const cycle = () => Math.floor(S.rIdx / RESTAURANTS.length);
 const goalLevel = () => 25 + S.rIdx * 5;
 const starMult = () => 1 + 0.5 * S.stars;
+const globalMult = () => Math.pow(2,S.up.price) * starMult();
 function msCount(l){ let c=0; for(const m of MILESTONES) if(l>=m) c++; return c; }
 function nextMs(l){ for(const m of MILESTONES) if(l<m) return m; return null; }
 function dishProfit(i,l){
   if(l<=0) return 0;
-  return 3 * Math.pow(6,i) * l * Math.pow(2,msCount(l)) * Math.pow(2,S.up.price) * starMult() * Math.pow(4,cycle());
+  return 3 * Math.pow(6,i) * l * Math.pow(2,msCount(l)) * globalMult() * Math.pow(4,cycle());
 }
 function cookTime(i){ return 1.6 + i*0.9; }
 function upgCost(i,l){ return 4 * Math.pow(7,i) * Math.pow(1.13, l-1) * Math.pow(4,cycle()); }
@@ -148,20 +191,20 @@ function seats(){ return 4 + S.up.seats; }
 function spawnInterval(){ return Math.max(0.5, 3.2 * Math.pow(0.85, S.up.market)) / (rushLeft>0?2:1); }
 
 const UPGRADES = [
-  {k:'chefs', name:'요리사 고용', ico:'고용', max:6,
-    cost:l=>60*Math.pow(9,l-1), desc:l=>`요리사 ${l}명 → ${l+1}명`, cur:()=>S.up.chefs},
-  {k:'speed', name:'요리사 속도', ico:'속도', max:15,
-    cost:l=>120*Math.pow(3.2,l), desc:l=>`속도 +${l*20}% → +${(l+1)*20}%`, cur:()=>S.up.speed},
-  {k:'seats', name:'테이블 추가', ico:'좌석', max:8,
-    cost:l=>90*Math.pow(4,l), desc:l=>`좌석 ${4+l} → ${5+l}`, cur:()=>S.up.seats},
-  {k:'market', name:'전단지 홍보', ico:'홍보', max:12,
-    cost:l=>150*Math.pow(3.5,l), desc:l=>`손님 방문 ${(1/Math.pow(0.85,l)).toFixed(1)}배 → ${(1/Math.pow(0.85,l+1)).toFixed(1)}배`, cur:()=>S.up.market},
-  {k:'price', name:'고급 레시피', ico:'가격', max:6,
-    cost:l=>4000*Math.pow(30,l), desc:l=>`모든 수익 x${Math.pow(2,l)} → x${Math.pow(2,l+1)}`, cur:()=>S.up.price},
+  {k:'chefs', name:'요리사 고용', ico:'고용', col:'#e8a33d', max:6,
+    cost:l=>60*Math.pow(9,l-1), desc:l=>`+1명의 요리사 (현재 ${l}명)`},
+  {k:'speed', name:'요리사 속도', ico:'속도', col:'#3fb6a8', max:15,
+    cost:l=>120*Math.pow(3.2,l), desc:l=>`이동·조리 속도 +20% (현재 +${l*20}%)`},
+  {k:'seats', name:'테이블 추가', ico:'좌석', col:'#a0703c', max:8,
+    cost:l=>90*Math.pow(4,l), desc:l=>`+1개의 좌석 (현재 ${4+l}석)`},
+  {k:'market', name:'전단지 홍보', ico:'홍보', col:'#d95f9b', max:12,
+    cost:l=>150*Math.pow(3.5,l), desc:l=>`손님 방문 x${(1/Math.pow(0.85,l+1)).toFixed(1)}`},
+  {k:'price', name:'고급 레시피', ico:'x2', col:'#7c5ce0', max:6,
+    cost:l=>4000*Math.pow(30,l), desc:l=>`모든 메뉴 수익 x2 (현재 x${Math.pow(2,l)})`},
 ];
-const upgLevel = u => u.k==='chefs' ? S.up.chefs : S.up[u.k];
-const upgMax = u => u.k==='chefs' ? u.max : u.max;
+const upgLevel = u => S.up[u.k];
 const upgPrice = u => u.cost(upgLevel(u)) * Math.pow(4,cycle());
+const upgAvail = u => upgLevel(u) < u.max && S.money >= upgPrice(u);
 
 // ================== 숫자 포맷 ==================
 const UNITS = ['K','M','B','T','aa','ab','ac','ad','ae','af','ag','ah','ai','aj'];
@@ -182,27 +225,27 @@ function incomeRate(){
 }
 const now = () => performance.now()/1000;
 
-// ================== 월드 배치 ==================
-const stationPos = i => ({ x: 34 + i*58, y: 58 });
-const SEAT_LAYOUT = (()=>{ const a=[]; const cols=[40,96,152,208,264,320], rows=[172,236];
+// ================== 월드 배치 (탑다운) ==================
+// 건물: x 16~344, y 14~466 / 주방(벽돌) y 14~200 / 홀(타일) y 200~466
+const BX0=16, BX1=344, BY0=14, BY1=466, KITCHEN_END=200;
+const SW = (BX1-BX0)/6;
+const stationPos = i => ({ x: BX0 + SW*(i+.5), y: 44 });
+const SEAT_LAYOUT = (()=>{ const a=[]; const cols=[0,1,2,3].map(c=>BX0+82*(c+.5)), rows=[252,334,416];
   for(const r of rows) for(const c of cols) a.push({x:c, y:r}); return a; })();
-const DOOR = { x: W/2, y: H+20 };
+const DOOR = { x: W/2, y: H+16 };
 
-let chefs = [], customers = [], popups = [], spawnT = 1, rushLeft = 0, rushCd = 0;
-let stationBusy = [0,0,0,0,0,0]; // 요리중 표시
+let chefs = [], customers = [], popups = [], coins = [], spawnT = 1, rushLeft = 0, rushCd = 0;
+let stationBusy = [0,0,0,0,0,0];
 
-function makeChef(idx){
-  return { x: 40 + idx*46, y: 106, homeX: 40 + idx*46, homeY: 106, st:'idle', c:null, t:0, dur:1, flip:false };
-}
+function makeChef(idx){ const hx = 60 + idx*40; return { x:hx, y:140, homeX:hx, homeY:140, st:'idle', c:null, t:0, dur:1 }; }
 function syncChefs(){
   while(chefs.length < S.up.chefs) chefs.push(makeChef(chefs.length));
   while(chefs.length > S.up.chefs) chefs.pop();
 }
-
 function moveTo(o, tx, ty, sp, dt){
   const dx=tx-o.x, dy=ty-o.y, d=Math.hypot(dx,dy), step=sp*dt;
   if(d <= step){ o.x=tx; o.y=ty; return true; }
-  o.x += dx/d*step; o.y += dy/d*step; if(Math.abs(dx)>1) o.flip = dx<0; return false;
+  o.x += dx/d*step; o.y += dy/d*step; return false;
 }
 
 function spawnCustomer(){
@@ -210,13 +253,12 @@ function spawnCustomer(){
   const free = []; for(let s=0;s<seats();s++) if(!taken.has(s)) free.push(s);
   if(!free.length) return;
   const unlocked = S.dishes.map((l,i)=>l>0?i:-1).filter(i=>i>=0);
-  // 비싼 메뉴일수록 약간 더 자주 주문
   let tot=0; const w = unlocked.map(i=>{ const v=1+i*0.35; tot+=v; return v; });
   let r=Math.random()*tot, dish=unlocked[0];
   for(let k=0;k<unlocked.length;k++){ r-=w[k]; if(r<=0){ dish=unlocked[k]; break; } }
   const seat = free[Math.floor(Math.random()*free.length)];
-  customers.push({ x: DOOR.x + (Math.random()-.5)*40, y: DOOR.y, seat, dish, st:'in',
-    face: CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)], t:0, chef:null, bob:Math.random()*6 });
+  customers.push({ x: DOOR.x + (Math.random()-.5)*30, y: DOOR.y, seat, dish, st:'in',
+    col: CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)], t:0, chef:null, bob:Math.random()*6 });
 }
 
 function update(dt){
@@ -224,12 +266,11 @@ function update(dt){
   spawnT -= dt;
   if(spawnT <= 0){ spawnCustomer(); spawnT = spawnInterval() * (0.7 + Math.random()*0.6); }
 
-  const walk = 95 * speedMult(), custWalk = 85 * (rushLeft>0?1.6:1);
+  const walk = 100 * speedMult(), custWalk = 90 * (rushLeft>0?1.6:1);
   for(const c of customers){
-    const sp = SEAT_LAYOUT[c.seat];
-    c.bob += dt*8;
-    if(c.st==='in'){ if(moveTo(c, sp.x-22, sp.y, custWalk, dt)) c.st='wait'; }
-    else if(c.st==='eat'){ c.t -= dt; if(c.t<=0){ c.st='out'; } }
+    const sp = SEAT_LAYOUT[c.seat]; c.bob += dt*10;
+    if(c.st==='in'){ if(moveTo(c, sp.x-32, sp.y, custWalk, dt)) c.st='wait'; }
+    else if(c.st==='eat'){ c.t -= dt; if(c.t<=0) c.st='out'; }
     else if(c.st==='out'){ if(moveTo(c, DOOR.x, DOOR.y, custWalk, dt)) c.dead=true; }
   }
   customers = customers.filter(c=>!c.dead);
@@ -243,298 +284,416 @@ function update(dt){
     }
     if(ch.st==='toStation'){
       const p = stationPos(ch.c.dish);
-      if(moveTo(ch, p.x, p.y+46, walk, dt)){ ch.st='cook'; ch.dur = cookTime(ch.c.dish)/speedMult(); ch.t=0; }
+      if(moveTo(ch, p.x, p.y+52, walk, dt)){ ch.st='cook'; ch.dur = cookTime(ch.c.dish)/speedMult(); ch.t=0; }
     } else if(ch.st==='cook'){
       ch.t += dt;
       stationBusy[ch.c.dish] = Math.max(stationBusy[ch.c.dish], ch.t/ch.dur);
       if(ch.t >= ch.dur) ch.st='toTable';
     } else if(ch.st==='toTable'){
       const sp = SEAT_LAYOUT[ch.c.seat];
-      if(moveTo(ch, sp.x+20, sp.y-4, walk, dt)){
+      if(moveTo(ch, sp.x+32, sp.y, walk, dt)){
         const v = dishProfit(ch.c.dish, S.dishes[ch.c.dish]);
         earn(v);
-        popups.push({ x: sp.x, y: sp.y-30, txt:'+'+fmt(v), t:0 });
-        ch.c.st='eat'; ch.c.t=1.2; ch.c.chef=null;
-        ch.c=null; ch.st='idle';
+        popups.push({ x: sp.x, y: sp.y-24, txt: fmt(v), t:0 });
+        for(let k=0;k<5;k++) coins.push({ x: sp.x+(Math.random()-.5)*30, y: sp.y+(Math.random()-.5)*16, t:-k*0.05 });
+        ch.c.st='eat'; ch.c.t=1.2; ch.c.chef=null; ch.c=null; ch.st='idle';
       }
     }
   }
   for(const p of popups) p.t += dt;
   popups = popups.filter(p=>p.t<1.2);
+  for(const c of coins) c.t += dt;
+  coins = coins.filter(c=>c.t<0.9);
 }
 
 // ================== 렌더링 ==================
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let scale = 1;
+let scale = 2, frameK = 1;
 function resize(){
-  // 720x1280 프레임을 화면에 맞게 축소/확대 (레터박스)
-  const k = Math.min(window.innerWidth/720, window.innerHeight/1280);
-  const app = document.getElementById('app');
-  app.style.transform = `scale(${k}) translate(-50%,-50%)`;
-  const px = Math.max(1, Math.min(2, k*(window.devicePixelRatio||1)));
-  cv.width = Math.round(720*px); cv.height = Math.round(532*px);
+  frameK = Math.min(window.innerWidth/720, window.innerHeight/1280);
+  document.getElementById('app').style.transform = `scale(${frameK}) translate(-50%,-50%)`;
+  const px = Math.max(1, Math.min(2, frameK*(window.devicePixelRatio||1)));
+  cv.width = Math.round(720*px); cv.height = Math.round(956*px);
   scale = cv.width / W;
 }
 window.addEventListener('resize', resize);
 
-// 프로토타입: 이미지 없이 네모 박스 + 텍스트
-function box(x, y, w, h, fill, label, txtColor, stroke){
+function box(x, y, w, h, fill, label, txtColor, fs){
   ctx.fillStyle = fill; ctx.fillRect(x-w/2, y-h/2, w, h);
-  ctx.strokeStyle = stroke || 'rgba(0,0,0,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x-w/2+.5, y-h/2+.5, w-1, h-1);
-  if(label){ ctx.fillStyle = txtColor || '#000'; ctx.font = `bold ${Math.min(11, h*0.6)}px sans-serif`;
-    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label, x, y+1); }
+  if(label){ ctx.fillStyle = txtColor || '#000'; ctx.font = `900 ${fs||Math.min(11, h*0.5)}px sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label, x, y+.5); }
 }
-function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); }
+// 탑다운 "블록": 윗면 + 앞면(어두운 띠) + 바닥 그림자
+function block(x, y, w, h, top, side, depth){
+  ctx.fillStyle='rgba(0,0,0,.12)'; ctx.fillRect(x-w/2+3, y-h/2+3, w, h+depth);
+  ctx.fillStyle=side; ctx.fillRect(x-w/2, y-h/2+depth, w, h);
+  ctx.fillStyle=top; ctx.fillRect(x-w/2, y-h/2, w, h);
+}
+function redBadge(x, y){
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,y,10,0,7); ctx.fill();
+  ctx.fillStyle='#f0544a'; ctx.beginPath(); ctx.arc(x,y,8,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='900 7px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('UP', x, y+.5);
+}
+function canAffordDish(i){
+  const l = S.dishes[i];
+  if(l===0) return (i===0||S.dishes[i-1]>0) && S.money >= unlockCost(i);
+  return l < MAX_LVL && S.money >= upgCost(i,l);
+}
 
 function draw(){
   const T = now(), rest = R();
   ctx.setTransform(scale,0,0,scale,0,0);
-  // 바닥
-  const ts=30;
-  for(let y=130;y<H;y+=ts) for(let x=0;x<W;x+=ts){
-    ctx.fillStyle = ((x+y)/ts)%2 ? rest.floor[0] : rest.floor[1]; ctx.fillRect(x,y,ts,ts);
-  }
-  // 주방
-  ctx.fillStyle = rest.wall; ctx.fillRect(0,0,W,26);
-  ctx.fillStyle = '#e8e2d6'; ctx.fillRect(0,26,W,98);
-  ctx.fillStyle = 'rgba(0,0,0,.06)'; for(let x=0;x<W;x+=20) ctx.fillRect(x,26,10,98);
-  ctx.fillStyle='#fff'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(rest.name + (cycle()?`  ${cycle()+1}호점`:''), W/2, 13);
-  // 카운터
-  ctx.fillStyle='#8b5a3c'; ctx.fillRect(0,124,W,6);
+  ctx.fillStyle='#cfcfcf'; ctx.fillRect(0,0,W,H);
+  // 바깥 길 / 잔디
+  ctx.fillStyle='#b9b9b9'; ctx.fillRect(0,0,10,H); ctx.fillRect(W-10,0,10,H);
+  ctx.fillStyle='#6fbf5a'; ctx.fillRect(0,120,10,60);
 
-  // 조리대
-  rest.dishes.forEach((d,i)=>{
-    const p = stationPos(i), lvl = S.dishes[i];
-    box(p.x, p.y, 50, 50, lvl ? '#bbb' : '#777');
+  // 주방 바닥 (벽돌)
+  ctx.fillStyle=rest.kitchen; ctx.fillRect(BX0,BY0,BX1-BX0,KITCHEN_END-BY0);
+  ctx.fillStyle=rest.brick;
+  for(let y=BY0, r=0; y<KITCHEN_END; y+=10, r++){
+    ctx.fillRect(BX0, y, BX1-BX0, 1);
+    for(let x=BX0+(r%2?0:12); x<BX1; x+=24) ctx.fillRect(x, y, 1, 10);
+  }
+  // 홀 바닥 (타일)
+  ctx.fillStyle=rest.tile; ctx.fillRect(BX0,KITCHEN_END,BX1-BX0,BY1-KITCHEN_END);
+  ctx.fillStyle=rest.tileLine;
+  for(let x=BX0; x<BX1; x+=18) ctx.fillRect(x,KITCHEN_END,1,BY1-KITCHEN_END);
+  for(let y=KITCHEN_END; y<BY1; y+=18) ctx.fillRect(BX0,y,BX1-BX0,1);
+
+  // 주방-홀 경계 (서빙 카운터, 양끝은 통로)
+  block(BX0+60, KITCHEN_END-4, 120, 10, rest.counter, rest.counterD, 5);
+  block(BX1-60, KITCHEN_END-4, 120, 10, rest.counter, rest.counterD, 5);
+
+  // 외벽
+  ctx.fillStyle='#3b3b3b';
+  ctx.fillRect(BX0-4,BY0-6,BX1-BX0+8,6);              // 위
+  ctx.fillRect(BX0-4,BY0-6,4,BY1-BY0+12);             // 왼
+  ctx.fillRect(BX1,BY0-6,4,BY1-BY0+12);               // 오
+  ctx.fillRect(BX0-4,BY1,DOOR.x-22-BX0+4,8);          // 아래 (문 왼쪽)
+  ctx.fillRect(DOOR.x+22,BY1,BX1+4-DOOR.x-22,8);      // 아래 (문 오른쪽)
+  ctx.fillStyle='#8a5a33'; ctx.fillRect(DOOR.x-22,BY1+2,44,4); // 문턱
+
+  // 조리대 (뒷벽 카운터)
+  rest.dishes.forEach((name,i)=>{
+    const p = stationPos(i), lvl = S.dishes[i], x0 = p.x - SW/2 + 2;
     if(lvl){
+      block(p.x, p.y, SW-4, 46, rest.counter, rest.counterD, 6);
       const busy = stationBusy[i];
-      box(p.x, p.y-8, 40, 22, DISH_COLORS[i], d[0].slice(0,3), '#fff');
-      ctx.fillStyle='#000'; ctx.font='bold 10px sans-serif'; ctx.fillText('Lv.'+lvl, p.x, p.y+16);
+      box(p.x, p.y-6 + (busy? Math.sin(T*25)*1:0), 30, 22, DISH_COLORS[i]);
+      ctx.fillStyle='#4a3310'; ctx.font='900 9px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(name.length>4?name.slice(0,4):name, p.x, p.y+14);
+      // 레벨 태그
+      box(p.x, p.y+33, 32, 12, '#333', 'Lv.'+lvl, '#fff', 8);
       if(busy){
-        ctx.fillStyle='#333'; ctx.fillRect(p.x-22,p.y-34,44,6);
-        ctx.fillStyle='#7ee081'; ctx.fillRect(p.x-21,p.y-33,42*Math.min(1,busy),4);
+        ctx.fillStyle='#333'; ctx.fillRect(p.x-20,p.y-26,40,6);
+        ctx.fillStyle='#7ee081'; ctx.fillRect(p.x-19,p.y-25,38*Math.min(1,busy),4);
       }
-    } else { ctx.fillStyle='#ddd'; ctx.font='bold 10px sans-serif'; ctx.fillText('잠김', p.x, p.y); }
+    } else {
+      ctx.setLineDash([4,3]); ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1.5;
+      ctx.strokeRect(x0+2, p.y-21, SW-8, 42); ctx.setLineDash([]);
+      const prevOk = i===0 || S.dishes[i-1]>0;
+      ctx.fillStyle='rgba(0,0,0,.45)'; ctx.font='900 8px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(prevOk ? fmt(unlockCost(i)) : '잠김', p.x, p.y);
+    }
+    if(canAffordDish(i)) redBadge(p.x+SW/2-10, p.y-20);
   });
 
-  // 테이블
+  // 테이블 (구매한 좌석 + 다음 구매 가능 자리 점선)
   for(let s=0;s<SEAT_LAYOUT.length;s++){
     const sp = SEAT_LAYOUT[s];
-    if(s >= seats()){ ctx.globalAlpha=.25; }
-    box(sp.x, sp.y, 40, 28, '#c98a5c');
-    ctx.globalAlpha=1;
+    if(s < seats()){
+      block(sp.x-32, sp.y+2, 12, 14, '#e05a4a', '#a83a2e', 3);   // 손님 의자
+      block(sp.x+32, sp.y+2, 12, 14, '#e05a4a', '#a83a2e', 3);   // 반대편 의자
+      block(sp.x, sp.y, 40, 28, '#fbfbfb', '#c9c9c9', 5);
+    } else if(s === seats()){
+      ctx.setLineDash([4,3]); ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1.5;
+      ctx.strokeRect(sp.x-22, sp.y-16, 44, 32); ctx.setLineDash([]);
+      const u = UPGRADES[2];
+      if(upgLevel(u) < u.max){
+        ctx.fillStyle='rgba(0,0,0,.45)'; ctx.font='900 8px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(fmt(upgPrice(u)), sp.x, sp.y);
+        if(upgAvail(u)) redBadge(sp.x+18, sp.y-16);
+      }
+    }
   }
-  // 손님
-  const ents = [...customers.map(c=>({o:c,k:'c'})), ...chefs.map(c=>({o:c,k:'h'}))].sort((a,b)=>a.o.y-b.o.y);
+
+  // 사람들 (y 정렬)
+  const ents = [...customers.map(o=>({o,k:'c'})), ...chefs.map(o=>({o,k:'h'}))].sort((a,b)=>a.o.y-b.o.y);
   for(const e of ents){
     const o = e.o;
     if(e.k==='c'){
       const moving = o.st==='in'||o.st==='out';
-      box(o.x, o.y + (moving?Math.sin(o.bob)*2:0), 18, 22, o.face, '손');
+      const yy = o.y + (moving?Math.sin(o.bob)*1.5:0);
+      ctx.fillStyle='rgba(0,0,0,.15)'; ctx.fillRect(o.x-9,yy-5,20,16);
+      box(o.x, yy, 18, 18, o.col);               // 몸
+      box(o.x, yy-3, 12, 10, '#f2c9a0');           // 머리
       if(o.st==='wait'){
-        box(o.x+12, o.y-28, 30, 16, '#fff', rest.dishes[o.dish][0].slice(0,2));
-        box(o.x+22, o.y-28, 6, 16, DISH_COLORS[o.dish]);
+        box(o.x, yy-24, 26, 20, '#fff');
+        box(o.x, yy-24, 14, 12, DISH_COLORS[o.dish]);
+        ctx.fillStyle='#fff'; ctx.fillRect(o.x-3, yy-15, 6, 4);
       }
-      if(o.st==='eat'){
-        const sp = SEAT_LAYOUT[o.seat];
-        box(sp.x+2, sp.y, 14, 14, DISH_COLORS[o.dish]);
-      }
+      if(o.st==='eat'){ const sp = SEAT_LAYOUT[o.seat]; box(sp.x-6, sp.y, 12, 12, DISH_COLORS[o.dish]); }
     } else {
       const moving = o.st==='toStation'||o.st==='toTable'||(o.st==='idle'&&Math.hypot(o.x-o.homeX,o.y-o.homeY)>1);
-      box(o.x, o.y + (moving?Math.abs(Math.sin(T*12))*-3:0), 26, 24, '#fff', '요리', '#000', '#000');
-      if(o.st==='toTable'){ box(o.x+13, o.y-12, 12, 12, DISH_COLORS[o.c.dish]); }
+      const yy = o.y + (moving?-Math.abs(Math.sin(T*14))*2:0);
+      ctx.fillStyle='rgba(0,0,0,.15)'; ctx.fillRect(o.x-9,yy-5,20,16);
+      box(o.x, yy, 20, 18, '#ffffff');              // 요리사 옷
+      box(o.x, yy-4, 12, 10, '#f2c9a0');             // 머리
+      box(o.x, yy-9, 14, 5, '#ffffff');              // 모자
+      ctx.strokeStyle='rgba(0,0,0,.3)'; ctx.lineWidth=1; ctx.strokeRect(o.x-10, yy-9, 20, 18);
+      if(o.st==='toTable') box(o.x+11, yy-10, 10, 10, DISH_COLORS[o.c.dish]);
     }
   }
-  // 문
-  ctx.fillStyle='#5a3b26'; ctx.fillRect(W/2-30,H-8,60,8);
-  // 팝업
+
+  // 코인 (테이블 → 상단 코인 UI로 날아감)
+  for(const c of coins){
+    if(c.t<0) continue;
+    const k = Math.min(1, c.t/0.9), e = k*k;
+    const tx = 40, ty = -60;
+    const x = c.x + (tx-c.x)*e, y = c.y + (ty-c.y)*e - Math.sin(k*Math.PI)*30;
+    box(x, y, 7, 7, '#ffc93c'); ctx.strokeStyle='#c98f00'; ctx.strokeRect(x-3.5,y-3.5,7,7);
+  }
+  // 수익 팝업
   for(const p of popups){
     ctx.globalAlpha = 1 - p.t/1.2;
-    ctx.font='bold 15px sans-serif'; ctx.lineWidth=3; ctx.strokeStyle='#5a3a00'; ctx.fillStyle='#ffd23f';
-    ctx.strokeText(p.txt, p.x, p.y - p.t*30); ctx.fillText(p.txt, p.x, p.y - p.t*30);
+    ctx.font='900 12px sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.fillStyle='#333';
+    ctx.strokeText(p.txt, p.x, p.y - p.t*24); ctx.fillText(p.txt, p.x, p.y - p.t*24);
     ctx.globalAlpha=1;
   }
-  // 러시 오버레이
-  if(rushLeft>0){
-    ctx.fillStyle='rgba(255,200,40,.12)'; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#ff9a2a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('러시 x2  '+Math.ceil(rushLeft)+'초', 8, H-14); ctx.textAlign='center';
-  }
+  if(rushLeft>0){ ctx.fillStyle='rgba(255,200,40,.10)'; ctx.fillRect(0,0,W,H); }
 }
 
-// ================== UI ==================
-let tab = 'menu', buyMode = '1';
-const $ = id => document.getElementById(id);
-const listEl = $('list');
-let rows = [];
+// ================== 입력 (캔버스 탭) ==================
+cv.addEventListener('click', ev=>{
+  const r = cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+  for(let i=0;i<6;i++){
+    const p = stationPos(i);
+    if(Math.abs(x-p.x) < SW/2 && y > p.y-28 && y < p.y+42){ openCard(i); return; }
+  }
+  if(seats() < SEAT_LAYOUT.length){
+    const sp = SEAT_LAYOUT[seats()];
+    if(Math.abs(x-sp.x) < 26 && Math.abs(y-sp.y) < 20){ buyUpgrade(UPGRADES[2]); return; }
+  }
+  closeCard();
+});
 
+// ================== 조리대 카드 ==================
+const $ = id => document.getElementById(id);
+let cardIdx = -1, buyMode = '1';
 function buyCount(i){
   const l = S.dishes[i]; if(l===0 || l>=MAX_LVL) return {n:0,cost:0};
   const target = buyMode==='max' ? MAX_LVL : Math.min(MAX_LVL, l + Number(buyMode));
   let n=0, cost=0;
-  for(let k=l;k<target;k++){
-    const c = upgCost(i,k);
-    if(buyMode==='max' && cost + c > S.money){ break; }
-    cost += c; n++;
-  }
+  for(let k=l;k<target;k++){ const c = upgCost(i,k); if(buyMode==='max' && cost + c > S.money) break; cost += c; n++; }
   if(buyMode==='max' && n===0) return {n:1, cost:upgCost(i,l)};
   return {n, cost};
 }
-
-function buildList(){
-  listEl.innerHTML=''; rows=[];
-  $('buyMode').style.display = tab==='menu' ? 'flex' : 'none';
-  if(tab==='menu'){
-    R().dishes.forEach((d,i)=>{
-      const row = document.createElement('div'); row.className='row';
-      row.innerHTML = `<div class="ico" style="background:${DISH_COLORS[i]};color:#fff">${d[0].slice(0,2)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="mbar"><i></i></div></div><button class="buy"></button>`;
-      const btn = row.querySelector('.buy');
-      btn.onclick = ()=>{
-        if(S.dishes[i]===0){ const c=unlockCost(i); if(S.money>=c && (i===0||S.dishes[i-1]>0)){ S.money-=c; S.dishes[i]=1; refresh(true);} return; }
-        const b = buyCount(i);
-        if(b.n>0 && S.money >= b.cost){ S.money -= b.cost; S.dishes[i] += b.n; refresh(); }
-      };
-      listEl.appendChild(row); rows.push({row,i,kind:'dish'});
-    });
-  } else if(tab==='upg'){
-    UPGRADES.forEach(u=>{
-      const row = document.createElement('div'); row.className='row';
-      row.innerHTML = `<div class="ico">${u.ico}</div><div class="info"><div class="name">${u.name}</div><div class="sub"></div></div><button class="buy"></button>`;
-      row.querySelector('.buy').onclick = ()=>{
-        const lv = upgLevel(u); if(lv>=u.max) return;
-        const c = upgPrice(u); if(S.money<c) return;
-        S.money -= c; S.up[u.k]++; syncChefs(); refresh();
-      };
-      listEl.appendChild(row); rows.push({row,u,kind:'upg'});
-    });
-  } else {
-    const done = goalDone();
-    const div = document.createElement('div');
-    div.innerHTML = `
-      <div class="row"><div class="ico">식당</div><div class="info"><div class="name">${R().name}${cycle()?` ${cycle()+1}호점`:''}</div>
-        <div class="sub">목표: 모든 메뉴 Lv.${goalLevel()} 달성</div></div></div>
-      <div class="row"><div class="ico">별</div><div class="info"><div class="name">명성 별 ${S.stars}개</div>
-        <div class="sub">별 1개당 모든 수익 +50% (현재 x${starMult().toFixed(1)})</div></div></div>
-      <div class="row"><div class="ico">누적</div><div class="info"><div class="name">누적 수익</div>
-        <div class="sub">${fmt(S.totalEarned)}</div></div></div>
-      <div class="row"><div class="ico">다음</div><div class="info"><div class="name">다음 식당: ${RESTAURANTS[(S.rIdx+1)%RESTAURANTS.length].name}</div>
-        <div class="sub">이동하면 돈·메뉴·업그레이드가 초기화되고 별 ${starsReward()}개를 받아요</div></div>
-        <button class="buy" id="goNext" ${done?'':'disabled'}>${done?'이동하기!':'목표 미달성'}</button></div>
-      <div class="row"><div class="ico">리셋</div><div class="info"><div class="name">처음부터 다시</div><div class="sub">모든 진행 상황 삭제</div></div>
-        <button class="buy" id="resetBtn" style="background:#d9534f;box-shadow:0 3px 0 #a33">초기화</button></div>`;
-    listEl.appendChild(div);
-    $('goNext').onclick = nextRestaurant;
-    $('resetBtn').onclick = ()=> modal(`<h2>정말 초기화할까요?</h2><p>별과 모든 진행 상황이 사라져요.</p>`,
-      [['취소',null,true],['초기화',()=>{ localStorage.removeItem('nyam_tycoon_v1'); location.reload(); }]]);
+function buyDish(i){
+  if(S.dishes[i]===0){
+    const c=unlockCost(i); if(S.money>=c && (i===0||S.dishes[i-1]>0)){ S.money-=c; S.dishes[i]=1; }
+  } else { const b = buyCount(i); if(b.n>0 && S.money >= b.cost){ S.money -= b.cost; S.dishes[i] += b.n; } }
+  refreshUI();
+}
+function openCard(i){
+  cardIdx = i; const card = $('card');
+  const p = stationPos(i);
+  const left = Math.max(12, Math.min(720-372, p.x*2 - 180));
+  card.style.left = left+'px'; card.style.top = (174 + 150)+'px';
+  card.style.display='block'; refreshCard();
+}
+function closeCard(){ cardIdx=-1; $('card').style.display='none'; }
+function refreshCard(){
+  if(cardIdx<0) return;
+  const i=cardIdx, l=S.dishes[i], name=R().dishes[i];
+  $('cName').textContent = name;
+  const stars = Math.min(5, msCount(l));
+  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on', k<stars));
+  const btn = $('cBuy');
+  if(l===0){
+    const prevOk = i===0 || S.dishes[i-1]>0;
+    $('cLv').textContent='잠김'; $('cProg').style.width='0';
+    $('cProfit').textContent='수익 '+fmt(dishProfit(i,1)); $('cTime').textContent=cookTime(i).toFixed(1)+'초';
+    $('cHint').textContent = prevOk ? '새 메뉴를 열어보세요' : '이전 메뉴를 먼저 열어야 해요';
+    $('modes').style.visibility='hidden';
+    btn.innerHTML = `열기 ${fmt(unlockCost(i))}`; btn.disabled = !prevOk || S.money<unlockCost(i);
+    return;
   }
-  refresh();
+  $('modes').style.visibility='visible';
+  const nm = nextMs(l), pm = MILESTONES[MILESTONES.indexOf(nm)-1] || 0;
+  $('cLv').textContent = '레벨 '+l;
+  $('cProg').style.width = nm ? ((l-pm)/(nm-pm)*100)+'%' : '100%';
+  $('cProfit').textContent = '수익 '+fmt(dishProfit(i,l));
+  $('cTime').textContent = (cookTime(i)/speedMult()).toFixed(1)+'초';
+  $('cHint').textContent = nm ? `Lv.${nm} 달성 시 수익 x2` : '최대 보너스 달성';
+  if(l>=MAX_LVL){ btn.textContent='MAX'; btn.disabled=true; return; }
+  const b = buyCount(i);
+  btn.innerHTML = `${fmt(b.cost)}<small>+${b.n} 레벨</small>`; btn.disabled = S.money < b.cost;
+}
+$('cBuy').onclick = ()=>{ if(cardIdx>=0) buyDish(cardIdx); };
+$('cardX').onclick = closeCard;
+document.querySelectorAll('.bm').forEach(b=>b.onclick=()=>{
+  buyMode=b.dataset.m; document.querySelectorAll('.bm').forEach(x=>x.classList.toggle('on',x===b)); refreshUI();
+});
+
+// ================== 팝업 ==================
+let modalRows = null; // 열린 목록 팝업의 갱신 함수들
+function openPanel(title, rowsSpec){
+  closeCard();
+  const m = $('modal');
+  m.innerHTML = `<div class="panel"><button class="close">X</button><h2>${title}</h2><div class="plist"></div></div>`;
+  m.querySelector('.close').onclick = closeModal;
+  const list = m.querySelector('.plist');
+  modalRows = rowsSpec.map(spec=>{
+    const row = document.createElement('div'); row.className='prow';
+    row.innerHTML = `<div class="ic"></div><div class="tx"><div class="t1"></div><div class="t2"></div></div><button class="pbuy"></button>`;
+    row.querySelector('.pbuy').onclick = spec.buy;
+    list.appendChild(row);
+    return ()=>spec.render(row);
+  });
+  m.style.display='flex'; refreshModal();
+}
+function refreshModal(){ if(modalRows) modalRows.forEach(f=>f()); }
+function closeModal(){ $('modal').style.display='none'; modalRows=null; }
+function dialog(title, msg, buttons){
+  closeCard();
+  const m = $('modal'); modalRows=null;
+  m.innerHTML = `<div class="panel"><h2>${title}</h2><p class="msg">${msg}</p><div class="btns"></div></div>`;
+  const bw = m.querySelector('.btns');
+  for(const [label, fn, sec] of buttons){
+    const b=document.createElement('button'); b.textContent=label; if(sec) b.className='sec';
+    b.onclick=()=>{ closeModal(); fn&&fn(); }; bw.appendChild(b);
+  }
+  m.style.display='flex';
 }
 
-function refresh(rebuild){
-  if(rebuild){ buildList(); return; }
-  for(const r of rows){
-    const btn = r.row.querySelector('.buy');
-    if(r.kind==='dish'){
-      const i=r.i, l=S.dishes[i], d=R().dishes[i];
-      const name = r.row.querySelector('.name'), sub = r.row.querySelector('.sub'), bar = r.row.querySelector('.mbar>i');
-      if(l===0){
-        r.row.classList.add('locked');
-        name.textContent = d[0];
-        const prevOk = i===0 || S.dishes[i-1]>0;
-        sub.textContent = prevOk ? `개점하면 1개당 ${fmt(dishProfit(i,1))}` : '이전 메뉴를 먼저 열어주세요';
-        bar.style.width='0';
-        btn.innerHTML = `열기<br>돈 ${fmt(unlockCost(i))}`;
-        btn.disabled = !prevOk || S.money < unlockCost(i); btn.classList.remove('max');
-      } else {
-        r.row.classList.remove('locked');
-        const nm = nextMs(l), pm = MILESTONES[MILESTONES.indexOf(nm)-1] || 0;
-        name.textContent = `${d[0]}  Lv.${l}`;
-        sub.textContent = `1개당 ${fmt(dishProfit(i,l))} · ${(cookTime(i)/speedMult()).toFixed(1)}초` + (nm?` · Lv.${nm}에 수익 x2`:'');
-        bar.style.width = nm ? ((l-pm)/(nm-pm)*100)+'%' : '100%';
-        if(l>=MAX_LVL){ btn.textContent='MAX'; btn.disabled=true; btn.classList.add('max'); }
-        else {
-          const b = buyCount(i); btn.classList.remove('max');
-          btn.innerHTML = `+${b.n}<br>돈 ${fmt(b.cost)}`;
-          btn.disabled = S.money < b.cost;
-        }
-      }
-    } else if(r.kind==='upg'){
-      const u=r.u, lv=upgLevel(u), sub=r.row.querySelector('.sub');
-      if(lv>=u.max){ sub.textContent='최대 레벨'; btn.textContent='MAX'; btn.disabled=true; btn.classList.add('max'); }
-      else { sub.textContent = u.desc(lv); const c=upgPrice(u); btn.innerHTML=`구매<br>돈 ${fmt(c)}`; btn.disabled = S.money<c; }
+function buyUpgrade(u){
+  if(upgLevel(u)>=u.max) return; const c=upgPrice(u); if(S.money<c) return;
+  S.money -= c; S.up[u.k]++; syncChefs(); refreshUI();
+}
+function openUpgrades(){
+  openPanel('업그레이드', UPGRADES.map(u=>({
+    buy: ()=>buyUpgrade(u),
+    render: row=>{
+      const ic=row.querySelector('.ic'); ic.style.background=u.col; ic.textContent=u.ico;
+      const lv=upgLevel(u), btn=row.querySelector('.pbuy');
+      row.querySelector('.t1').textContent = `${u.name}  ${lv}/${u.max}`;
+      row.querySelector('.t2').textContent = u.desc(lv);
+      if(lv>=u.max){ btn.textContent='MAX'; btn.disabled=true; btn.classList.add('max'); }
+      else { btn.textContent=fmt(upgPrice(u)); btn.disabled = S.money < upgPrice(u); }
     }
-  }
+  })));
+}
+function openMenu(){
+  openPanel('메뉴', R().dishes.map((name,i)=>({
+    buy: ()=>buyDish(i),
+    render: row=>{
+      const ic=row.querySelector('.ic'), l=S.dishes[i], btn=row.querySelector('.pbuy');
+      ic.style.background = l? DISH_COLORS[i] : '#aaa'; ic.textContent = name.slice(0,2);
+      if(l===0){
+        const prevOk = i===0||S.dishes[i-1]>0;
+        row.querySelector('.t1').textContent = name+'  (잠김)';
+        row.querySelector('.t2').textContent = prevOk ? `1개당 ${fmt(dishProfit(i,1))}` : '이전 메뉴를 먼저 열어주세요';
+        btn.textContent = '열기 '+fmt(unlockCost(i)); btn.disabled = !prevOk || S.money<unlockCost(i); btn.classList.remove('max');
+      } else if(l>=MAX_LVL){
+        row.querySelector('.t1').textContent = `${name}  Lv.${l}`; row.querySelector('.t2').textContent='최대 레벨';
+        btn.textContent='MAX'; btn.disabled=true; btn.classList.add('max');
+      } else {
+        const b = buyCount(i);
+        row.querySelector('.t1').textContent = `${name}  Lv.${l}`;
+        row.querySelector('.t2').textContent = `1개당 ${fmt(dishProfit(i,l))} · ${(cookTime(i)/speedMult()).toFixed(1)}초`;
+        btn.textContent = `${fmt(b.cost)} (+${b.n})`; btn.disabled = S.money<b.cost; btn.classList.remove('max');
+      }
+    }
+  })));
+}
+function openShop(){
+  const nextName = RESTAURANTS[(S.rIdx+1)%RESTAURANTS.length].name;
+  openPanel('식당', [
+    { buy:()=>{}, render: row=>{ const ic=row.querySelector('.ic'); ic.style.background='#555'; ic.textContent='식당';
+        row.querySelector('.t1').textContent = R().name + (cycle()?` ${cycle()+1}호점`:'');
+        row.querySelector('.t2').textContent = `목표: 모든 메뉴 Lv.${goalLevel()}`; row.querySelector('.pbuy').style.display='none'; } },
+    { buy:()=>{}, render: row=>{ const ic=row.querySelector('.ic'); ic.style.background='#9b6bf2'; ic.textContent='별';
+        row.querySelector('.t1').textContent = `명성 별 ${S.stars}개`;
+        row.querySelector('.t2').textContent = `별 1개당 수익 +50% (현재 x${starMult().toFixed(1)})`; row.querySelector('.pbuy').style.display='none'; } },
+    { buy:()=>{}, render: row=>{ const ic=row.querySelector('.ic'); ic.style.background='#c98f00'; ic.textContent='누적';
+        row.querySelector('.t1').textContent = '누적 수익'; row.querySelector('.t2').textContent = fmt(S.totalEarned);
+        row.querySelector('.pbuy').style.display='none'; } },
+    { buy: nextRestaurant, render: row=>{ const ic=row.querySelector('.ic'); ic.style.background='#2a9d4b'; ic.textContent='다음';
+        row.querySelector('.t1').textContent = '다음: '+nextName;
+        row.querySelector('.t2').textContent = `초기화 후 별 ${starsReward()}개 획득`;
+        const b=row.querySelector('.pbuy'); b.textContent = goalDone()?'이동':'미달성'; b.disabled=!goalDone(); } },
+    { buy: confirmReset, render: row=>{ const ic=row.querySelector('.ic'); ic.style.background='#f0544a'; ic.textContent='리셋';
+        row.querySelector('.t1').textContent = '처음부터 다시'; row.querySelector('.t2').textContent = '모든 진행 상황 삭제';
+        const b=row.querySelector('.pbuy'); b.textContent='초기화'; b.classList.add('red'); } },
+  ]);
+}
+function confirmReset(){
+  dialog('정말 초기화할까요?', '별과 모든 진행 상황이 사라져요.',
+    [['취소',null,true],['초기화',()=>{ try{localStorage.removeItem('nyam_tycoon_v1');}catch(e){} location.reload(); }]]);
 }
 
 function goalDone(){ return S.dishes.every(l=>l>=goalLevel()); }
 function starsReward(){ return 1 + Math.floor(S.rIdx/2); }
-
 function nextRestaurant(){
-  if(!goalDone()) return;
-  modal(`<h2>${R().name} 졸업!</h2><p>새 식당으로 이동해요.<br>별 ${starsReward()}개 획득!</p>`,
+  if(!goalDone()){
+    dialog('아직이에요', `모든 메뉴를 Lv.${goalLevel()}까지 올리면<br>다음 식당으로 갈 수 있어요.`, [['확인']]); return;
+  }
+  dialog(`${R().name} 졸업!`, `새 식당으로 이동해요.<br>돈·메뉴·업그레이드는 초기화되고<br>별 ${starsReward()}개를 받아요.`,
     [['취소',null,true],['이동!',()=>{
       S.stars += starsReward(); S.rIdx++;
       Object.assign(S, freshRun());
-      chefs=[]; customers=[]; popups=[]; earnLog=[]; syncChefs();
-      tab='menu'; setTab(); save();
+      chefs=[]; customers=[]; popups=[]; coins=[]; earnLog=[]; syncChefs(); save();
     }]]);
 }
 
-function modal(html, buttons){
-  const box = $('modalBox'); box.innerHTML = html + '<div class="btns"></div>';
-  const bw = box.querySelector('.btns');
-  for(const [label, fn, sec] of buttons){
-    const b=document.createElement('button'); b.textContent=label; if(sec) b.className='sec';
-    b.onclick=()=>{ $('modal').style.display='none'; fn&&fn(); }; bw.appendChild(b);
-  }
-  $('modal').style.display='flex';
-}
+$('bUpg').onclick = openUpgrades;
+$('bMenu').onclick = openMenu;
+$('bShop').onclick = openShop;
+$('gear').onclick = openShop;
+$('bNext').onclick = nextRestaurant;
+$('wGoal').onclick = nextRestaurant;
+$('bRush').onclick = ()=>{ if(rushCd<=0){ rushLeft=30; rushCd=150; } };
 
-function setTab(){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.t===tab));
-  buildList();
-}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ tab=t.dataset.t; setTab(); });
-document.querySelectorAll('.bm').forEach(b=>b.onclick=()=>{
-  buyMode=b.dataset.m; document.querySelectorAll('.bm').forEach(x=>x.classList.toggle('on',x===b)); refresh();
-});
-$('rushBtn').onclick = ()=>{ if(rushCd<=0){ rushLeft=30; rushCd=150; } };
-
-function hud(){
-  $('money').textContent = '돈 ' + fmt(S.money);
-  $('rate').textContent = fmt(incomeRate()) + '/초';
-  $('stars').textContent = '별 ' + S.stars;
-  $('stageName').textContent = R().name;
+// ================== HUD ==================
+function refreshUI(){
+  $('money').textContent = fmt(S.money);
+  $('mult').textContent = 'x'+globalMult().toFixed(1);
+  $('starsTxt').textContent = S.stars;
+  $('rateTxt').textContent = fmt(incomeRate());
   const g = goalLevel(), prog = S.dishes.reduce((a,l)=>a+Math.min(l,g),0) / (g*S.dishes.length);
-  $('goalFill').style.width = (prog*100)+'%';
-  $('goalText').textContent = goalDone() ? '목표 달성! 식당 탭에서 이동' : `목표: 모든 메뉴 Lv.${g} (${Math.floor(prog*100)}%)`;
-  const rb = $('rushBtn');
-  if(rushLeft>0){ rb.disabled=true; rb.textContent=`${Math.ceil(rushLeft)}초`; }
-  else if(rushCd>0){ rb.disabled=true; rb.textContent=`대기 ${Math.ceil(rushCd)}초`; }
-  else { rb.disabled=false; rb.textContent='러시타임'; }
+  $('goalLv').textContent = 'Lv.'+g; $('goalFill').style.width=(prog*100)+'%';
+  $('goalPct').textContent = goalDone() ? '달성!' : Math.floor(prog*100)+'%';
+  const rb = $('bRush');
+  if(rushLeft>0){ rb.disabled=true; rb.innerHTML=`부스터 x2<small>${Math.ceil(rushLeft)}초 남음</small>`; }
+  else if(rushCd>0){ rb.disabled=true; rb.innerHTML=`부스터<small>${Math.ceil(rushCd)}초 대기</small>`; }
+  else { rb.disabled=false; rb.innerHTML='부스터 x2<small>30초</small>'; }
+  $('bdUpg').classList.toggle('on', UPGRADES.some(upgAvail));
+  $('bdMenu').classList.toggle('on', [0,1,2,3,4,5].some(canAffordDish));
+  $('bdNext').classList.toggle('on', goalDone());
+  refreshCard(); refreshModal();
 }
 
 // ================== 오프라인 수익 ==================
 function offline(){
   const sec = (Date.now() - S.lastSave)/1000;
   if(sec < 60 || !S.rate) return;
-  const capped = Math.min(sec, 4*3600);
-  const gain = S.rate * capped * 0.5;
+  const capped = Math.min(sec, 4*3600), gain = S.rate * capped * 0.5;
   if(gain <= 0) return;
   const h = Math.floor(capped/3600), m = Math.floor(capped%3600/60);
-  modal(`<h2>어서 오세요, 사장님!</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>직원들이 <b>돈 ${fmt(gain)}</b>을 벌었어요!</p>`,
-    [['2배 받기 (러시 쿨다운)', ()=>{ earn(gain*2); rushCd=150; refresh(); }, true],['받기',()=>{ earn(gain); refresh(); }]]);
+  dialog('어서 오세요, 사장님!', `자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>직원들이 <b>${fmt(gain)}</b>을 벌었어요!`,
+    [['2배 (부스터 대기)', ()=>{ earn(gain*2); rushCd=150; }, true],['받기',()=>{ earn(gain); }]]);
 }
 
 // ================== 루프 ==================
-load(); syncChefs(); resize(); setTab(); offline();
+load(); syncChefs(); resize(); refreshUI(); offline();
 let last = now(), uiT = 0, saveT = 0;
 function loop(){
-  const t = now(); let dt = Math.min(0.1, t-last); last = t;
+  const t = now(); const dt = Math.min(0.1, t-last); last = t;
   update(dt); draw();
   uiT += dt; saveT += dt;
-  if(uiT > 0.2){ uiT=0; hud(); refresh(); }
+  if(uiT > 0.2){ uiT=0; refreshUI(); }
   if(saveT > 5){ saveT=0; save(); }
   requestAnimationFrame(loop);
 }
